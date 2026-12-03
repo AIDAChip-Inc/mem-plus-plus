@@ -10,6 +10,7 @@ The Textual Add/Search evaluation adapter is implemented. Its presence does not 
 
 ## Documentation
 
+- [Agent instructions](https://raw.githubusercontent.com/AIDAChip-Inc/mem-plus-plus/main/AGENTS.md): Rules for agents editing code, the paper or any write-up; which results are current (LongMemEval_S on all 500 questions) and which claims are supported.
 - [Object-store deployment](https://raw.githubusercontent.com/AIDAChip-Inc/mem-plus-plus/main/docs/object-store.md): Backend selection, chunked snapshots, concurrent publication, disposable caching, reader freshness and deployment examples.
 
 - [README](https://raw.githubusercontent.com/AIDAChip-Inc/mem-plus-plus/main/README.md): Installation, Python usage, configuration, Textual evaluation API, evaluation instructions, and reported results with context.

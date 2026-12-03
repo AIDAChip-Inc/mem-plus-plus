@@ -447,6 +447,9 @@ Question counts per category for the three benchmarks used in the paper (Table 5
 | C6 Contradiction | 6 | – | – | Single-session preference | 30 |
 | **Total** | **73** | **Total** | **1,540** | **Total** | **470** |
 
+LongMemEval<sub>S</sub> has 500 questions in all; the 470 above is the paper's retired
+non-abstention set. New runs use all 500.
+
 The harness in `eval/` also runs the conversational memory benchmarks **LoCoMo**,
 **LongMemEval**, **LongBench** and **MemBench**. Benchmark data is never committed; fetch it
 first.
@@ -476,7 +479,7 @@ uv run python -m eval.run_locomo --k 50 \
 | `--turn-context-gate {llm,keep_all}` | With `--recall turn_context`: `llm` is the listwise selector; `keep_all` keeps every pool row at no cost (a lanes-only control). |
 | `--judge-prompt {repo,mem0,longmemeval}` | Judge prompt. The default depends on the benchmark (below). |
 | `--exclude-adversarial` / `--no-exclude-adversarial` | LoCoMo only. Drop the 446 category-5 (adversarial) questions. On by default, giving the paper's 1,540. |
-| `--exclude-abstention` / `--no-exclude-abstention` | LongMemEval only. Drop the 30 abstention (`_abs`) questions. On by default, giving the paper's 470. |
+| `--exclude-abstention` / `--no-exclude-abstention` | LongMemEval only. Drop the 30 abstention (`_abs`) questions. On by default, giving the paper's retired 470-question set; pass `--no-exclude-abstention` for all 500, which new results use. |
 
 **Evaluation scope.** The engine-backed harness assigns each `(benchmark, conversation_id)`
 pair a stable project scope. All authors, agents, and sessions belonging to that example
@@ -677,6 +680,11 @@ Performance by question type, with LLM-judge score, F1 and BLEU-1. The baseline 
 
 ### LongMemEval<sub>S</sub>
 
+> **Retired protocol.** The 470-question LongMemEval<sub>S</sub> set (all 500 minus the 30
+> abstention questions) is retired. New LongMemEval<sub>S</sub> results use all 500 questions
+> (`--no-exclude-abstention`); see [Turn-context recall — 2026-12-02](#turn-context-recall--2026-12-02).
+> The 470-question numbers below are kept only as the record of what the paper reported.
+
 LLM-judge accuracy by question type.
 
 **Answerer `gpt-4o-mini`**
@@ -750,7 +758,8 @@ left after dropping category 5. Each set of answers was judged twice, once with 
 | `gpt-4o-mini` | `repo` | 66.4 | 43.8 | 41.5 | 73.0 | 64.0 | – |
 | `gpt-4o-mini` | `mem0` | 75.4 | 50.0 | 68.4 | 84.3 | 77.4 | 77.4 |
 
-LongMemEval<sub>S</sub>, 470 non-abstention questions, with the LongMemEval column of the settings
+LongMemEval<sub>S</sub>, 470 non-abstention questions (the retired set; new results use all
+500), with the LongMemEval column of the settings
 above (weights 1/1/4, 50 candidates, conjunctive lexical matching), *k* = 50, the in-house
 answer prompt, and the official per-type `longmemeval` judge prompt on `gpt-4o-mini`. This run
 includes the `question_date` fix: each question's date bounds recall (rows dated up to the end of
