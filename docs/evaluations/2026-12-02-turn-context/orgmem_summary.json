@@ -1,0 +1,636 @@
+{
+  "protocol": {
+    "benchmark": "OrgMemBench helix/medium",
+    "orgmembench_commit": "5841da38f1f8a3838de13fefc0c58519582d4861",
+    "answer_prompt": "benchmark neutral answerer (orgmembench.answerer.basic_answer), unchanged",
+    "answerer_context_clamp_chars": 40000,
+    "answerer_temperature": 0,
+    "answerer_seed": 0,
+    "judge": "benchmark rubric judge prompt (orgmembench.judge.judge_one), model gpt-4o-mini, temperature 0, JSON mode, one run per seed",
+    "judge_seeds": [
+      1,
+      2,
+      3
+    ],
+    "k": 50,
+    "profile_env": {
+      "MEMORY_EMBEDDING_BACKEND": "onnx",
+      "MEMORY_EMBEDDINGS_ENABLED": "1",
+      "MEMORY_RRF_W_FUZZY": "1",
+      "MEMORY_RRF_W_TAG": "1",
+      "MEMORY_RRF_W_VECTOR": "4",
+      "MEMORY_CANDIDATE_LIMIT": "50",
+      "MEMORY_LEXICAL_OR": "0"
+    },
+    "as_of": "upper bound on occurred_at for questions that carry an as-of date (Audit Replay)",
+    "score_scale": "0-100; overall = mean over questions; category = mean over its questions",
+    "bootstrap": "paired over questions on seed-mean scores, 10000 resamples, percentile 95% CI, seed 20261202"
+  },
+  "arms": {
+    "default": {
+      "retrieval": {
+        "n": 73,
+        "rows_retrieved": {
+          "mean": 49.7671,
+          "p50": 50.0,
+          "p95": 50.0,
+          "max": 50
+        },
+        "chars_retrieved": {
+          "mean": 105240.1918,
+          "p50": 106885.0,
+          "p95": 117653.0,
+          "max": 125479
+        },
+        "chars_to_answerer": {
+          "mean": 40000.0,
+          "p50": 40000.0,
+          "p95": 40000.0,
+          "max": 40000
+        },
+        "rows_reaching_answerer": {
+          "mean": 19.2466,
+          "p50": 20.0,
+          "p95": 22.4,
+          "max": 25
+        },
+        "rows_whole_to_answerer": {
+          "mean": 18.2466,
+          "p50": 19.0,
+          "p95": 21.4,
+          "max": 24
+        },
+        "clamp_cut_questions": 73,
+        "clamp_limit_chars": 40000,
+        "retrieval_latency_s": {
+          "mean": 0.3435,
+          "p50": 0.125,
+          "p95": 1.2264,
+          "max": 2.1515
+        },
+        "gold_evidence_recall_all_rows": 0.7493,
+        "gold_evidence_recall_rows_reaching_answerer": 0.587,
+        "gold_evidence_recall_by_category": {
+          "C1": {
+            "all_rows": 0.7511,
+            "reaching_answerer": 0.5111
+          },
+          "C2": {
+            "all_rows": 0.7444,
+            "reaching_answerer": 0.5556
+          },
+          "C3": {
+            "all_rows": 0.7857,
+            "reaching_answerer": 0.5357
+          },
+          "C4": {
+            "all_rows": 0.9511,
+            "reaching_answerer": 0.8844
+          },
+          "C5": {
+            "all_rows": 0.6222,
+            "reaching_answerer": 0.4667
+          },
+          "C6": {
+            "all_rows": 0.5278,
+            "reaching_answerer": 0.4722
+          }
+        }
+      },
+      "config": {
+        "recall": "default",
+        "k": 50,
+        "tier": "medium",
+        "run_id": "65c62b91-1d6a-404d-a306-04e4212b2575",
+        "profile": {
+          "embedding_backend": "onnx",
+          "embedding_dim": 384,
+          "rrf_k": 60,
+          "weights_fuzzy_tag_vector": [
+            1.0,
+            1.0,
+            4.0
+          ],
+          "candidate_limit": 50,
+          "lexical_or": false,
+          "recent_reserve": 3
+        },
+        "turn_context": null,
+        "orgmembench_commit": "5841da38f1f8a3838de13fefc0c58519582d4861",
+        "answerer_context_chars": 40000,
+        "as_of_questions": 15,
+        "questions": 73
+      },
+      "answerers": {
+        "gpt-4o-mini": {
+          "n": 73,
+          "seeds": [
+            1,
+            2,
+            3
+          ],
+          "table": {
+            "overall": 48.42,
+            "C1": 54.17,
+            "C2": 59.74,
+            "C3": 33.33,
+            "C4": 79.52,
+            "C5": 6.67,
+            "C6": 50.0
+          },
+          "overall_std_across_seeds": 0.54,
+          "per_seed": [
+            {
+              "overall": 47.9,
+              "C1": 54.17,
+              "C2": 59.74,
+              "C3": 33.33,
+              "C4": 79.22,
+              "C5": 4.44,
+              "C6": 50.0
+            },
+            {
+              "overall": 49.17,
+              "C1": 54.17,
+              "C2": 60.58,
+              "C3": 33.33,
+              "C4": 80.11,
+              "C5": 8.89,
+              "C6": 50.0
+            },
+            {
+              "overall": 48.19,
+              "C1": 54.17,
+              "C2": 58.91,
+              "C3": 33.33,
+              "C4": 79.22,
+              "C5": 6.67,
+              "C6": 50.0
+            }
+          ],
+          "judge_usd": 0.053122
+        },
+        "gpt-4.1-mini": {
+          "n": 73,
+          "seeds": [
+            1,
+            2,
+            3
+          ],
+          "table": {
+            "overall": 53.66,
+            "C1": 67.5,
+            "C2": 61.41,
+            "C3": 47.62,
+            "C4": 75.93,
+            "C5": 14.09,
+            "C6": 50.0
+          },
+          "overall_std_across_seeds": 0.26,
+          "per_seed": [
+            {
+              "overall": 53.87,
+              "C1": 67.5,
+              "C2": 61.69,
+              "C3": 47.62,
+              "C4": 76.67,
+              "C5": 14.09,
+              "C6": 50.0
+            },
+            {
+              "overall": 53.3,
+              "C1": 67.5,
+              "C2": 60.02,
+              "C3": 47.62,
+              "C4": 75.56,
+              "C5": 14.09,
+              "C6": 50.0
+            },
+            {
+              "overall": 53.81,
+              "C1": 67.5,
+              "C2": 62.52,
+              "C3": 47.62,
+              "C4": 75.56,
+              "C5": 14.09,
+              "C6": 50.0
+            }
+          ],
+          "judge_usd": 0.061288
+        }
+      }
+    },
+    "turn_context": {
+      "retrieval": {
+        "n": 73,
+        "rows_retrieved": {
+          "mean": 13.9041,
+          "p50": 12.0,
+          "p95": 33.4,
+          "max": 46
+        },
+        "chars_retrieved": {
+          "mean": 31868.9863,
+          "p50": 25423.0,
+          "p95": 78194.8,
+          "max": 101761
+        },
+        "chars_to_answerer": {
+          "mean": 25772.0548,
+          "p50": 25423.0,
+          "p95": 40000.0,
+          "max": 40000
+        },
+        "rows_reaching_answerer": {
+          "mean": 11.274,
+          "p50": 12.0,
+          "p95": 19.0,
+          "max": 20
+        },
+        "rows_whole_to_answerer": {
+          "mean": 11.0,
+          "p50": 12.0,
+          "p95": 18.0,
+          "max": 19
+        },
+        "clamp_cut_questions": 20,
+        "clamp_limit_chars": 40000,
+        "retrieval_latency_s": {
+          "mean": 11.3022,
+          "p50": 9.7772,
+          "p95": 24.3022,
+          "max": 28.3077
+        },
+        "gold_evidence_recall_all_rows": 0.8046,
+        "gold_evidence_recall_rows_reaching_answerer": 0.7886,
+        "gold_evidence_recall_by_category": {
+          "C1": {
+            "all_rows": 0.7978,
+            "reaching_answerer": 0.7867
+          },
+          "C2": {
+            "all_rows": 0.7889,
+            "reaching_answerer": 0.7222
+          },
+          "C3": {
+            "all_rows": 0.8333,
+            "reaching_answerer": 0.8333
+          },
+          "C4": {
+            "all_rows": 0.9511,
+            "reaching_answerer": 0.9511
+          },
+          "C5": {
+            "all_rows": 0.6889,
+            "reaching_answerer": 0.6889
+          },
+          "C6": {
+            "all_rows": 0.75,
+            "reaching_answerer": 0.75
+          }
+        },
+        "turn_context": {
+          "paths": {
+            "gate": 73
+          },
+          "pool_size": {
+            "mean": 62.4932,
+            "p50": 63.0,
+            "p95": 71.0,
+            "max": 74
+          },
+          "injected": {
+            "mean": 13.9041,
+            "p50": 12.0,
+            "p95": 33.4,
+            "max": 46
+          },
+          "kept": {
+            "mean": 10.8767,
+            "p50": 8.0,
+            "p95": 28.4,
+            "max": 43
+          },
+          "maybe": {
+            "mean": 3.0274,
+            "p50": 3.0,
+            "p95": 8.0,
+            "max": 10
+          },
+          "gate_usd_total": 26.3201,
+          "gate_usd_per_question": 0.36055,
+          "gate_input_tokens_mean": 83502.6,
+          "gate_output_tokens_mean": 1326.9,
+          "gate_unmetered_calls": 0,
+          "gate_latency_s": {
+            "mean": 11.1138,
+            "p50": 9.7109,
+            "p95": 24.0989,
+            "max": 28.2602
+          },
+          "pipeline_latency_s": {
+            "mean": 11.2881,
+            "p50": 9.7718,
+            "p95": 24.2456,
+            "max": 28.2974
+          },
+          "unknown_ids_total": 0,
+          "gold_evidence_recall_pool": 0.8251
+        }
+      },
+      "config": {
+        "recall": "turn_context",
+        "k": 50,
+        "tier": "medium",
+        "run_id": "65c62b91-1d6a-404d-a306-04e4212b2575",
+        "profile": {
+          "embedding_backend": "onnx",
+          "embedding_dim": 384,
+          "rrf_k": 60,
+          "weights_fuzzy_tag_vector": [
+            1.0,
+            1.0,
+            4.0
+          ],
+          "candidate_limit": 50,
+          "lexical_or": false,
+          "recent_reserve": 3
+        },
+        "turn_context": {
+          "pipeline_version": "c67d2bcc5b0ce15a",
+          "gate_model": "claude-opus-5-5",
+          "gate_effort": "medium",
+          "gate_timeout_seconds": 29.0,
+          "total_cap_seconds": 30.0,
+          "no_llm_max_rows": 24,
+          "lanes": [
+            {
+              "name": "recall"
+            },
+            {
+              "name": "vector",
+              "top_k": 24
+            },
+            {
+              "name": "keyword",
+              "top_k": 24,
+              "salient_terms": 14,
+              "corpus_rows": 5000
+            }
+          ],
+          "recall_lane_k": 50,
+          "window": "empty (a benchmark question has no prior chat)",
+          "live_context_dedup": "off (no live chat session)"
+        },
+        "orgmembench_commit": "5841da38f1f8a3838de13fefc0c58519582d4861",
+        "answerer_context_chars": 40000,
+        "as_of_questions": 15,
+        "questions": 73
+      },
+      "answerers": {
+        "gpt-4o-mini": {
+          "n": 73,
+          "seeds": [
+            1,
+            2,
+            3
+          ],
+          "table": {
+            "overall": 50.33,
+            "C1": 61.94,
+            "C2": 56.41,
+            "C3": 28.57,
+            "C4": 73.7,
+            "C5": 8.89,
+            "C6": 76.66
+          },
+          "overall_std_across_seeds": 0.4,
+          "per_seed": [
+            {
+              "overall": 50.74,
+              "C1": 62.5,
+              "C2": 56.41,
+              "C3": 28.57,
+              "C4": 74.0,
+              "C5": 10.0,
+              "C6": 76.66
+            },
+            {
+              "overall": 49.79,
+              "C1": 61.67,
+              "C2": 56.41,
+              "C3": 28.57,
+              "C4": 73.56,
+              "C5": 6.67,
+              "C6": 76.66
+            },
+            {
+              "overall": 50.47,
+              "C1": 61.67,
+              "C2": 56.41,
+              "C3": 28.57,
+              "C4": 73.56,
+              "C5": 10.0,
+              "C6": 76.66
+            }
+          ],
+          "judge_usd": 0.053208
+        },
+        "gpt-4.1-mini": {
+          "n": 73,
+          "seeds": [
+            1,
+            2,
+            3
+          ],
+          "table": {
+            "overall": 60.74,
+            "C1": 78.89,
+            "C2": 70.76,
+            "C3": 56.35,
+            "C4": 78.89,
+            "C5": 14.07,
+            "C6": 66.67
+          },
+          "overall_std_across_seeds": 0.59,
+          "per_seed": [
+            {
+              "overall": 60.19,
+              "C1": 79.17,
+              "C2": 70.86,
+              "C3": 52.38,
+              "C4": 77.33,
+              "C5": 14.44,
+              "C6": 66.67
+            },
+            {
+              "overall": 61.55,
+              "C1": 78.33,
+              "C2": 71.41,
+              "C3": 59.53,
+              "C4": 80.89,
+              "C5": 14.44,
+              "C6": 66.67
+            },
+            {
+              "overall": 60.47,
+              "C1": 79.17,
+              "C2": 70.02,
+              "C3": 57.14,
+              "C4": 78.44,
+              "C5": 13.33,
+              "C6": 66.67
+            }
+          ],
+          "judge_usd": 0.061451
+        }
+      }
+    }
+  },
+  "comparisons": {
+    "turn_context_minus_default:gpt-4o-mini": {
+      "overall": {
+        "n": 73,
+        "delta": 1.9103652968036526,
+        "ci95": [
+          -4.596958904109587,
+          8.471059360730587
+        ],
+        "p_b_le_a": 0.2854
+      },
+      "C1": {
+        "n": 15,
+        "delta": 7.777777777777777,
+        "ci95": [
+          -8.340277777777775,
+          25.555555555555554
+        ],
+        "p_b_le_a": 0.1886
+      },
+      "C2": {
+        "n": 15,
+        "delta": -3.3333333333333326,
+        "ci95": [
+          -14.722222222222221,
+          6.388888888888889
+        ],
+        "p_b_le_a": 0.732
+      },
+      "C3": {
+        "n": 7,
+        "delta": -4.759999999999999,
+        "ci95": [
+          -16.664285714285715,
+          4.764285714285715
+        ],
+        "p_b_le_a": 0.7521
+      },
+      "C4": {
+        "n": 15,
+        "delta": -5.8148888888888886,
+        "ci95": [
+          -22.00155555555556,
+          10.14822222222222
+        ],
+        "p_b_le_a": 0.7575
+      },
+      "C5": {
+        "n": 15,
+        "delta": 2.222222222222222,
+        "ci95": [
+          -2.9624444444444444,
+          7.406888888888888
+        ],
+        "p_b_le_a": 0.2051
+      },
+      "C6": {
+        "n": 6,
+        "delta": 26.666666666666668,
+        "ci95": [
+          -8.331666666666665,
+          63.331666666666656
+        ],
+        "p_b_le_a": 0.0721
+      }
+    },
+    "turn_context_minus_default:gpt-4.1-mini": {
+      "overall": {
+        "n": 73,
+        "delta": 7.074566210045662,
+        "ci95": [
+          1.2225981735159817,
+          13.43680821917808
+        ],
+        "p_b_le_a": 0.0095
+      },
+      "C1": {
+        "n": 15,
+        "delta": 11.38888888888889,
+        "ci95": [
+          -1.9444444444444442,
+          28.0624999999999
+        ],
+        "p_b_le_a": 0.0599
+      },
+      "C2": {
+        "n": 15,
+        "delta": 9.351999999999999,
+        "ci95": [
+          3.8888888888888875,
+          15.833333333333334
+        ],
+        "p_b_le_a": 0.0
+      },
+      "C3": {
+        "n": 7,
+        "delta": 8.73047619047619,
+        "ci95": [
+          -12.69809523809524,
+          31.746666666666666
+        ],
+        "p_b_le_a": 0.2338
+      },
+      "C4": {
+        "n": 15,
+        "delta": 2.9620000000000006,
+        "ci95": [
+          -3.815783333333332,
+          10.812444444444445
+        ],
+        "p_b_le_a": 0.2262
+      },
+      "C5": {
+        "n": 15,
+        "delta": -0.014222222222221604,
+        "ci95": [
+          -14.502894444444442,
+          12.223333333333334
+        ],
+        "p_b_le_a": 0.4909
+      },
+      "C6": {
+        "n": 6,
+        "delta": 16.666666666666668,
+        "ci95": [
+          -16.665,
+          55.555
+        ],
+        "p_b_le_a": 0.2137
+      }
+    }
+  },
+  "spend_usd": {
+    "answer:default:gpt-4.1-mini": 0.381898,
+    "answer:default:gpt-4o-mini": 0.132705,
+    "answer:turn_context:gpt-4.1-mini": 0.270304,
+    "answer:turn_context:gpt-4o-mini": 0.090703,
+    "gate:default": 0.0,
+    "gate:turn_context": 26.32004,
+    "gate:turn_context:crashed_smoke_unrecorded_estimate": 1.590052,
+    "judge:default:gpt-4.1-mini": 0.061288,
+    "judge:default:gpt-4o-mini": 0.053122,
+    "judge:turn_context:gpt-4.1-mini": 0.061451,
+    "judge:turn_context:gpt-4o-mini": 0.053208,
+    "total": 29.0148
+  }
+}

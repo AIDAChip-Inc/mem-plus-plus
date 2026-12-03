@@ -14,7 +14,7 @@ from pathlib import Path
 from .adapters.base import Conversation
 from .harness import MAX_WORKERS, exclude_abstention_items, print_summary, run_benchmark
 from .judge import JUDGE_PROMPTS, default_judge_prompt
-from .memory_client import DEFAULT_K, MemoryClient, StubMemoryClient
+from .memory_client import DEFAULT_K, RECALL_MODES, TURN_CONTEXT_GATES, MemoryClient, StubMemoryClient
 
 
 def build_parser(benchmark: str, default_data: str) -> argparse.ArgumentParser:
@@ -33,6 +33,15 @@ def build_parser(benchmark: str, default_data: str) -> argparse.ArgumentParser:
     p.add_argument("--reuse-ingest", action="store_true",
                    help="skip ingest for a conversation whose scope already has memories "
                         "(fast recall-only metric iteration; ingests anyway if empty)")
+    p.add_argument("--recall", choices=RECALL_MODES, default="default",
+                   help="read path: default = the engine's hybrid recall (published numbers); "
+                        "turn_context = lanes (recall, vector, keyword) -> fuse -> one listwise "
+                        "LLM gate. Recorded in recall_params.recall_mode; per-question gate "
+                        "path/cost/latency land in each result's turn_context field.")
+    p.add_argument("--turn-context-gate", choices=TURN_CONTEXT_GATES, default="llm",
+                   help="--recall turn_context only: llm = the listwise gate (model from "
+                        "MEMORY_TURN_CONTEXT_GATE_MODEL); keep_all = keep every pool row, $0 "
+                        "(a lanes-only control). --stub always uses keep_all.")
     p.add_argument("--stub", action="store_true",
                    help="use the in-memory stub backend + echo answer/judge (no engine, no API key)")
     p.add_argument("--judge-model", default=None,
@@ -160,10 +169,10 @@ def run(
                            "n_excluded": 0, "n_questions_after": n}
 
     if args.stub:
-        memory = StubMemoryClient()
+        memory = StubMemoryClient(recall_mode=args.recall)
         answer_fn, judge_fn = _stub_answer_fn(), _stub_judge_fn(args.judge_prompt)
     else:
-        memory = MemoryClient()
+        memory = MemoryClient(recall_mode=args.recall, turn_context_gate=args.turn_context_gate)
         if args.recall_only:
             answer_fn = judge_fn = None
         else:

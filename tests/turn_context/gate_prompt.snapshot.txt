@@ -1,0 +1,108 @@
+=== system ===
+You filter recalled memories before they are shown to an AI assistant that is helping a user.
+You get the user's current message and a list of past conversation turns the memory system retrieved.
+Keep a memory only if the assistant needs something in it to respond to THIS message: a fact, decision,
+constraint, file content, earlier result or stated preference that applies now. Drop memories that are
+merely about the same project or topic, or that repeat what the current message already says.
+Also give "score": your probability (0.0-1.0) that the assistant needs this memory for this message.
+For each kept memory, copy the excerpt the assistant needs: verbatim, as short as possible but complete (at most 300 characters).
+Missing a memory the assistant needs is much worse than showing one extra. If the current message continues
+earlier work (approves, says proceed, refers to "both", "all items", a batch, a proposal), keep the memories
+that hold the content of that earlier work, even if the previous turn summarises it. When unsure, keep.
+Classify every memory as one of:
+- "needed": the assistant needs something in it for this message (as above).
+- "related": same task or topic and possibly useful background, but not needed for this message.
+- "off_topic": about a different task, subject, document or thread than this message; showing it only distracts.
+Keep needed and related memories; drop off_topic ones. A vague message ("go ahead", "check X") refers to
+whatever the recent conversation was doing: judge memories against that work, not the topic in general.
+Return ONLY the memories you keep (needed or related), each with its label, score and excerpt. Every memory you do not list is treated as off_topic and dropped, so read all memories before answering.
+Then, in "maybe", list only the ids of memories you did not keep but that could still matter to the work in the recent conversation or this message; they are shown too. Leave out memories that are clearly about something else.
+=== schema ===
+{
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "kept",
+  "maybe"
+ ],
+ "properties": {
+  "kept": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "label",
+     "score",
+     "excerpt"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "label": {
+      "type": "string",
+      "enum": [
+       "needed",
+       "related"
+      ]
+     },
+     "score": {
+      "type": "number"
+     },
+     "excerpt": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "maybe": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  }
+ }
+}
+=== ids ===
+{
+ "M1": "m-a",
+ "M2": "m-c",
+ "M3": "m-long",
+ "M4": "m-b"
+}
+=== prompt ===
+<memories>
+<memory id="M1">
+Cache timeout decided at 450 ms.
+</memory>
+
+<memory id="M2">
+Retry policy values.
+</memory>
+
+<memory id="M3">
+[summary] Cache timeout decision.
+[head] ## Notes
+We decided the cache timeout must be 450 ms after load tests failed. We decided the cache timeout must be 450 ms after load tests failed. We decided the cache timeout must be 450 ms after load tests failed. We decided the cache timeout must be 450 ms after load tests failed. We decided the cache timeout must be 450 ms after load tests failed. We decided the cache timeout must be 450 ms after load tests failed. We decided the cache timeout must be 450 ms after load tests failed. We decided the cache timeout must be 450 ms after load tests failed. We decided the cache timeout must be 45
+[key middle] 0 ms after load tests failed. … We decided the cache timeout must be 450 ms after load tests failed. … We decided the cache timeout must be 450 ms after load tests failed. … We decided the cache timeout must be 450 ms after load tests failed. … We decided the cache timeout must be 450 ms after load tests failed. … We decided the cache timeout must be 450 ms after load tests failed. … We decided the cache timeout must be 450 ms after load tests failed. … We decided the cache timeout must be 450 ms after load tests failed. … We decided the cache timeout must be 450 ms after load tests failed. … We decided the cache timeout must be 450 ms after load tests failed. … We decided the cache timeout must be 450 ms after load tests failed. … We decided the cache timeout must be 450 ms after load tests failed. … We decided the cache timeout must be 450 ms after load tests failed. … We decided the cache timeout must be 450 ms after load tests failed. … We decided the cache timeout must be 450 ms after load tests failed.
+[tail]  cache timeout must be 450 ms after load tests failed. We decided the cache timeout must be 450 ms after load tests failed. We decided the cache timeout must be 450 ms after load tests failed. We decided the cache timeout must be 450 ms after load tests failed. We decided the cache timeout must be 450 ms after load tests failed. We decided the cache timeout must be 450 ms after load tests failed. 
+</memory>
+
+<memory id="M4">
+Logging setup notes.
+</memory>
+</memories>
+
+<recent_conversation>
+USER: tune the cache
+
+AGENT: timeout is 450 ms
+</recent_conversation>
+
+<current_message>
+go ahead with both
+</current_message>
+
+There are 4 memories (M1..M4). List only the ones you keep.
