@@ -1,5 +1,5 @@
 {
-  "benchmark": "LoCoMo full (1,540 q, cat 5 excluded), k=50, answer gpt-4.1-mini, judge gpt-4o-mini (mem0 prompt), --reuse-ingest on mempp_tc_locomo",
+  "benchmark": "LoCoMo full (1,540 q, cat 5 excluded), k=50, answer gpt-4.1-mini, judge gpt-4o-mini (mem0 prompt), --reuse-ingest on a dedicated local database",
   "method": "3 answer runs per arm on the same handed-over records (run 1 = harness run; runs 2-3 = rerun_answers.py re-answer + re-judge, no retrieval, no gate). Paired deltas on each question's 3-run mean; 95% CI = 10k bootstrap over questions, seed 0. Gold-evidence recall = eval.metrics.recall_at_k(gold_turn_ids, retrieved_turn_ids) over handed-over records.",
   "n_questions": 1540,
   "arms": {

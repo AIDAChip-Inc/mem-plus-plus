@@ -7,7 +7,7 @@
   "judge_model": "gpt-4o-mini",
   "judge_prompt": "mem0",
   "reuse_ingest": true,
-  "db": "mempp_tc_locomo",
+  "db": "dedicated local PostgreSQL database",
   "bootstrap": "paired, 10000 resamples, seed 0, 95% percentile CI",
   "gold_recall": "eval.metrics.recall_at_k(gold_turn_ids, retrieved_turn_ids) over the handed-over set, questions with gold evidence"
  },
