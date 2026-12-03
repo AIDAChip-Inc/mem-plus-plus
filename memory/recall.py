@@ -132,7 +132,13 @@ def recall_facts(
 
     ``occurred_before`` is the as-of date θ: only rows with ``occurred_at <= θ``
     are eligible, applied before ranking. Rows with no ``occurred_at`` fail it.
+
+    With ``MEMORY_TURN_CONTEXT=1`` the call goes through ``recall_turn_context``
+    instead (same arguments, same row shape); the default (off) is unchanged.
     """
+    if config.MEMORY_TURN_CONTEXT:
+        return recall_turn_context(persona, query, k=k, update_hits=update_hits,
+                                   occurred_before=occurred_before)
     uid, pid, cid, _slug = _scope()
     db = get_session()
     try:
@@ -316,3 +322,82 @@ def store_facts_verbatim(persona: str, facts: list) -> dict:
     """
     normalized = [_normalize_verbatim_fact(f) for f in facts]
     return _persist_facts(persona, normalized, "facts", {})
+
+
+# ── Turn-context recall (opt-in read path, memory.turn_context) ───────────────
+
+def recall_turn_context_with_meta(
+    persona: str,
+    query: str,
+    k: int = 24,
+    update_hits: bool = True,
+    occurred_before: datetime | None = None,
+    *,
+    window: list | tuple = (),
+    config=None,
+    gate=None,
+    turn_id: str | None = None,
+):
+    """``recall_facts``' scope and as-of bound, through the turn-context
+    pipeline: window -> lanes (recall, vector, keyword) -> fuse -> live-context
+    dedup (a no-op here) -> one gate. Returns ``(rows, TurnContext)``: ``rows``
+    are ``recall_facts``-shaped dicts in delivery order (kept ``needed``, kept
+    ``related``, maybe, then unjudged rows), the ``TurnContext`` says how they
+    were chosen (path, lanes, gate usage and cost, ``pipeline_version``).
+
+    ``window``: the prior messages of the conversation (``Message`` objects,
+    oldest first); empty means the request alone. ``config``: a
+    ``TurnContextConfig`` (default ``TurnContextConfig.from_env()``).
+    ``gate``: any ``Gate`` (default the listwise LLM gate of ``config``).
+    ``update_hits`` applies the recall lane's own hit writeback, as
+    ``recall_facts`` does. ``turn_id`` seeds the gate's pool shuffle (default:
+    a hash of persona, scope, query and the as-of bound, so a rerun replays)."""
+    import asyncio
+    import hashlib
+
+    from memory import turn_context as tc
+    from memory.turn_context.adapters import KeepAllGate, NoLiveContext, StaticWindow, mempp_lanes
+
+    cfg = config if config is not None else tc.TurnContextConfig.from_env()
+    uid, pid, cid, _slug = _scope()
+    if turn_id is None:
+        seed = "|".join(map(str, (persona, uid, pid, cid, query, occurred_before)))
+        turn_id = hashlib.sha256(seed.encode()).hexdigest()[:32]
+    turn = tc.Turn(
+        turn_id=turn_id, chat_session_id=None, request=query,
+        scope=tc.Scope(customer_id=str(cid), project_id=str(pid), user_id=str(uid)),
+        agent_type=persona, resume=tc.Resume.resumed,
+        requested_at=datetime.now(UTC).replace(tzinfo=None),
+    )
+    if gate is None:
+        gate = tc.LlmListwiseGate(cfg) if cfg.enabled else KeepAllGate()
+    ports = tc.Ports(
+        window=StaticWindow(window),
+        lanes=mempp_lanes(cfg, k=k, occurred_before=occurred_before, update_hits=update_hits),
+        live_context=NoLiveContext(), gate=gate, telemetry=tc.NoopTelemetry(),
+    )
+    result = asyncio.run(tc.select_turn_context(turn, ports, cfg))
+    order = [uuid.UUID(c.memory_id) for c in result.delivered]
+    if not order:
+        return [], result
+    db = get_session()
+    try:
+        by_id = {m.id: m for m in db.query(AgentMemory).filter(AgentMemory.id.in_(order)).all()}
+        return _materialize([by_id[i] for i in order if i in by_id]), result
+    finally:
+        db.close()
+
+
+def recall_turn_context(
+    persona: str,
+    query: str,
+    k: int = 24,
+    update_hits: bool = True,
+    occurred_before: datetime | None = None,
+    **kwargs,
+) -> list[dict]:
+    """``recall_turn_context_with_meta`` without the meta: a drop-in for
+    ``recall_facts`` (same arguments, same row shape)."""
+    rows, _ = recall_turn_context_with_meta(
+        persona, query, k=k, update_hits=update_hits, occurred_before=occurred_before, **kwargs)
+    return rows

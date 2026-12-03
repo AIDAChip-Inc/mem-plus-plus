@@ -1,0 +1,588 @@
+{
+ "question": "does a larger recall pool help when the turn_context gate (Opus 5.5 medium) selects what the answerer sees?",
+ "setup": {
+  "benchmark": "locomo",
+  "questions": "308 (--fraction 0.2, SAMPLE_SEED fixed; adversarial excluded)",
+  "answer_model": "gpt-4.1-mini",
+  "judge_model": "gpt-4o-mini",
+  "judge_prompt": "mem0",
+  "reuse_ingest": true,
+  "db": "dedicated local PostgreSQL database",
+  "bootstrap": "paired, 10000 resamples, seed 0, 95% percentile CI",
+  "gold_recall": "eval.metrics.recall_at_k(gold_turn_ids, retrieved_turn_ids) over the handed-over set, questions with gold evidence"
+ },
+ "table": [
+  {
+   "arm": "default_k50",
+   "accuracy": 86.36,
+   "vs_default_k50": {
+    "n": 308,
+    "delta_pts": 0.0,
+    "ci95_pts": [
+     0.0,
+     0.0
+    ],
+    "wins": 0,
+    "losses": 0
+   },
+   "vs_turn_context_k50": {
+    "n": 308,
+    "delta_pts": -2.6,
+    "ci95_pts": [
+     -5.52,
+     0.32
+    ],
+    "wins": 7,
+    "losses": 15
+   },
+   "mean_pool": null,
+   "mean_records_handed": 50,
+   "gold_recall_of_handed": 0.9024,
+   "mean_context_tokens": null,
+   "mean_prompt_input_tokens": 3049.5,
+   "gate_usd_per_q": 0.0,
+   "gate_latency_p50_p95_s": null
+  },
+  {
+   "arm": "turn_context_k50",
+   "accuracy": 88.96,
+   "vs_default_k50": {
+    "n": 308,
+    "delta_pts": 2.6,
+    "ci95_pts": [
+     -0.32,
+     5.52
+    ],
+    "wins": 15,
+    "losses": 7
+   },
+   "vs_turn_context_k50": {
+    "n": 308,
+    "delta_pts": 0.0,
+    "ci95_pts": [
+     0.0,
+     0.0
+    ],
+    "wins": 0,
+    "losses": 0
+   },
+   "mean_pool": 57.85,
+   "mean_records_handed": 7.95,
+   "gold_recall_of_handed": 0.9049,
+   "mean_context_tokens": null,
+   "mean_prompt_input_tokens": 617.9,
+   "gate_usd_per_q": 0.03448,
+   "gate_latency_p50_p95_s": [
+    3.73,
+    7.53
+   ]
+  },
+  {
+   "arm": "default_k100",
+   "accuracy": 88.96,
+   "vs_default_k50": {
+    "n": 308,
+    "delta_pts": 2.6,
+    "ci95_pts": [
+     0.32,
+     5.19
+    ],
+    "wins": 12,
+    "losses": 4
+   },
+   "vs_turn_context_k50": {
+    "n": 308,
+    "delta_pts": 0.0,
+    "ci95_pts": [
+     -2.92,
+     2.92
+    ],
+    "wins": 12,
+    "losses": 12
+   },
+   "mean_pool": null,
+   "mean_records_handed": 100,
+   "gold_recall_of_handed": 0.9345,
+   "mean_context_tokens": 5749.5,
+   "mean_prompt_input_tokens": 5850.1,
+   "gate_usd_per_q": 0.0,
+   "gate_latency_p50_p95_s": null
+  },
+  {
+   "arm": "default_k200",
+   "accuracy": 88.64,
+   "vs_default_k50": {
+    "n": 308,
+    "delta_pts": 2.27,
+    "ci95_pts": [
+     -0.65,
+     5.52
+    ],
+    "wins": 15,
+    "losses": 8
+   },
+   "vs_turn_context_k50": {
+    "n": 308,
+    "delta_pts": -0.32,
+    "ci95_pts": [
+     -3.9,
+     3.25
+    ],
+    "wins": 16,
+    "losses": 17
+   },
+   "mean_pool": null,
+   "mean_records_handed": 200,
+   "gold_recall_of_handed": 0.9817,
+   "mean_context_tokens": 11232.5,
+   "mean_prompt_input_tokens": 11333.0,
+   "gate_usd_per_q": 0.0,
+   "gate_latency_p50_p95_s": null
+  },
+  {
+   "arm": "turn_context_k25",
+   "accuracy": 88.31,
+   "vs_default_k50": {
+    "n": 308,
+    "delta_pts": 1.95,
+    "ci95_pts": [
+     -0.97,
+     4.87
+    ],
+    "wins": 14,
+    "losses": 8
+   },
+   "vs_turn_context_k50": {
+    "n": 308,
+    "delta_pts": -0.65,
+    "ci95_pts": [
+     -3.25,
+     1.95
+    ],
+    "wins": 8,
+    "losses": 10
+   },
+   "mean_pool": 42.37,
+   "mean_records_handed": 7.64,
+   "gold_recall_of_handed": 0.8778,
+   "mean_context_tokens": 497.2,
+   "mean_prompt_input_tokens": 597.8,
+   "gate_usd_per_q": 0.02864,
+   "gate_latency_p50_p95_s": [
+    3.56,
+    7.62
+   ]
+  },
+  {
+   "arm": "turn_context_k100",
+   "accuracy": 91.56,
+   "vs_default_k50": {
+    "n": 308,
+    "delta_pts": 5.19,
+    "ci95_pts": [
+     1.95,
+     8.77
+    ],
+    "wins": 23,
+    "losses": 7
+   },
+   "vs_turn_context_k50": {
+    "n": 308,
+    "delta_pts": 2.6,
+    "ci95_pts": [
+     0.0,
+     5.19
+    ],
+    "wins": 13,
+    "losses": 5
+   },
+   "mean_pool": 105.13,
+   "mean_records_handed": 8.36,
+   "gold_recall_of_handed": 0.9247,
+   "mean_context_tokens": 540.7,
+   "mean_prompt_input_tokens": 641.3,
+   "gate_usd_per_q": 0.05162,
+   "gate_latency_p50_p95_s": [
+    3.81,
+    8.07
+   ]
+  },
+  {
+   "arm": "turn_context_k200",
+   "accuracy": 91.88,
+   "vs_default_k50": {
+    "n": 308,
+    "delta_pts": 5.52,
+    "ci95_pts": [
+     1.95,
+     9.09
+    ],
+    "wins": 25,
+    "losses": 8
+   },
+   "vs_turn_context_k50": {
+    "n": 308,
+    "delta_pts": 2.92,
+    "ci95_pts": [
+     0.0,
+     5.84
+    ],
+    "wins": 15,
+    "losses": 6
+   },
+   "mean_pool": 202.52,
+   "mean_records_handed": 8.44,
+   "gold_recall_of_handed": 0.9642,
+   "mean_context_tokens": 548.3,
+   "mean_prompt_input_tokens": 648.9,
+   "gate_usd_per_q": 0.08545,
+   "gate_latency_p50_p95_s": [
+    3.88,
+    8.48
+   ]
+  }
+ ],
+ "arms": [
+  {
+   "arm": "default_k50",
+   "recall_mode": "default",
+   "k": 50,
+   "file": "runs/turn_context/locomo_baseline.json",
+   "n": 308,
+   "same_qa_ids_as_k50": true,
+   "accuracy": 86.36,
+   "vs_default_k50": {
+    "n": 308,
+    "delta_pts": 0.0,
+    "ci95_pts": [
+     0.0,
+     0.0
+    ],
+    "wins": 0,
+    "losses": 0
+   },
+   "vs_turn_context_k50": {
+    "n": 308,
+    "delta_pts": -2.6,
+    "ci95_pts": [
+     -5.52,
+     0.32
+    ],
+    "wins": 7,
+    "losses": 15
+   },
+   "mean_records_handed": 50,
+   "gold_recall_of_handed": 0.9024,
+   "gold_recall_n": 308,
+   "mean_context_tokens": null,
+   "mean_answer_input_tokens": 3049.5,
+   "mean_prompt_input_tokens": 3049.5,
+   "answer_usd": 0.3842,
+   "search_latency_p50_p95_s": [
+    0.43,
+    0.56
+   ],
+   "mean_pool": null,
+   "gate_usd_per_q": 0.0,
+   "gate_latency_p50_p95_s": null
+  },
+  {
+   "arm": "turn_context_k50",
+   "recall_mode": "turn_context",
+   "k": 50,
+   "file": "runs/turn_context/locomo_turn_context.json",
+   "n": 308,
+   "same_qa_ids_as_k50": true,
+   "accuracy": 88.96,
+   "vs_default_k50": {
+    "n": 308,
+    "delta_pts": 2.6,
+    "ci95_pts": [
+     -0.32,
+     5.52
+    ],
+    "wins": 15,
+    "losses": 7
+   },
+   "vs_turn_context_k50": {
+    "n": 308,
+    "delta_pts": 0.0,
+    "ci95_pts": [
+     0.0,
+     0.0
+    ],
+    "wins": 0,
+    "losses": 0
+   },
+   "mean_records_handed": 7.95,
+   "gold_recall_of_handed": 0.9049,
+   "gold_recall_n": 308,
+   "mean_context_tokens": null,
+   "mean_answer_input_tokens": 617.9,
+   "mean_prompt_input_tokens": 617.9,
+   "answer_usd": 0.0842,
+   "search_latency_p50_p95_s": [
+    4.15,
+    8.04
+   ],
+   "mean_pool": 57.85,
+   "mean_recall_lane": 50,
+   "gate_paths": {
+    "gate": 308
+   },
+   "gate_usd_total": 10.621,
+   "gate_usd_per_q": 0.03448,
+   "gate_input_tokens_mean": 6459.0,
+   "gate_unmetered_calls": 0,
+   "gate_latency_p50_p95_s": [
+    3.73,
+    7.53
+   ]
+  },
+  {
+   "arm": "default_k100",
+   "recall_mode": "default",
+   "k": 100,
+   "file": "runs/turn_context/ksweep/locomo_def_k100.json",
+   "n": 308,
+   "same_qa_ids_as_k50": true,
+   "accuracy": 88.96,
+   "vs_default_k50": {
+    "n": 308,
+    "delta_pts": 2.6,
+    "ci95_pts": [
+     0.32,
+     5.19
+    ],
+    "wins": 12,
+    "losses": 4
+   },
+   "vs_turn_context_k50": {
+    "n": 308,
+    "delta_pts": 0.0,
+    "ci95_pts": [
+     -2.92,
+     2.92
+    ],
+    "wins": 12,
+    "losses": 12
+   },
+   "mean_records_handed": 100,
+   "gold_recall_of_handed": 0.9345,
+   "gold_recall_n": 308,
+   "mean_context_tokens": 5749.5,
+   "mean_answer_input_tokens": 5850.1,
+   "mean_prompt_input_tokens": 5850.1,
+   "answer_usd": 0.7298,
+   "search_latency_p50_p95_s": [
+    1.27,
+    2.35
+   ],
+   "mean_pool": null,
+   "gate_usd_per_q": 0.0,
+   "gate_latency_p50_p95_s": null
+  },
+  {
+   "arm": "default_k200",
+   "recall_mode": "default",
+   "k": 200,
+   "file": "runs/turn_context/ksweep/locomo_def_k200.json",
+   "n": 308,
+   "same_qa_ids_as_k50": true,
+   "accuracy": 88.64,
+   "vs_default_k50": {
+    "n": 308,
+    "delta_pts": 2.27,
+    "ci95_pts": [
+     -0.65,
+     5.52
+    ],
+    "wins": 15,
+    "losses": 8
+   },
+   "vs_turn_context_k50": {
+    "n": 308,
+    "delta_pts": -0.32,
+    "ci95_pts": [
+     -3.9,
+     3.25
+    ],
+    "wins": 16,
+    "losses": 17
+   },
+   "mean_records_handed": 200,
+   "gold_recall_of_handed": 0.9817,
+   "gold_recall_n": 308,
+   "mean_context_tokens": 11232.5,
+   "mean_answer_input_tokens": 11333.0,
+   "mean_prompt_input_tokens": 11333.0,
+   "answer_usd": 1.4053,
+   "search_latency_p50_p95_s": [
+    0.43,
+    0.71
+   ],
+   "mean_pool": null,
+   "gate_usd_per_q": 0.0,
+   "gate_latency_p50_p95_s": null
+  },
+  {
+   "arm": "turn_context_k25",
+   "recall_mode": "turn_context",
+   "k": 25,
+   "file": "runs/turn_context/ksweep/locomo_tc_k25.json",
+   "n": 308,
+   "same_qa_ids_as_k50": true,
+   "accuracy": 88.31,
+   "vs_default_k50": {
+    "n": 308,
+    "delta_pts": 1.95,
+    "ci95_pts": [
+     -0.97,
+     4.87
+    ],
+    "wins": 14,
+    "losses": 8
+   },
+   "vs_turn_context_k50": {
+    "n": 308,
+    "delta_pts": -0.65,
+    "ci95_pts": [
+     -3.25,
+     1.95
+    ],
+    "wins": 8,
+    "losses": 10
+   },
+   "mean_records_handed": 7.64,
+   "gold_recall_of_handed": 0.8778,
+   "gold_recall_n": 308,
+   "mean_context_tokens": 497.2,
+   "mean_answer_input_tokens": 597.8,
+   "mean_prompt_input_tokens": 597.8,
+   "answer_usd": 0.0815,
+   "search_latency_p50_p95_s": [
+    4.79,
+    9.11
+   ],
+   "mean_pool": 42.37,
+   "mean_recall_lane": 25,
+   "gate_paths": {
+    "gate": 308
+   },
+   "gate_usd_total": 8.82,
+   "gate_usd_per_q": 0.02864,
+   "gate_input_tokens_mean": 5048.0,
+   "gate_unmetered_calls": 0,
+   "gate_latency_p50_p95_s": [
+    3.56,
+    7.62
+   ]
+  },
+  {
+   "arm": "turn_context_k100",
+   "recall_mode": "turn_context",
+   "k": 100,
+   "file": "runs/turn_context/ksweep/locomo_tc_k100.json",
+   "n": 308,
+   "same_qa_ids_as_k50": true,
+   "accuracy": 91.56,
+   "vs_default_k50": {
+    "n": 308,
+    "delta_pts": 5.19,
+    "ci95_pts": [
+     1.95,
+     8.77
+    ],
+    "wins": 23,
+    "losses": 7
+   },
+   "vs_turn_context_k50": {
+    "n": 308,
+    "delta_pts": 2.6,
+    "ci95_pts": [
+     0.0,
+     5.19
+    ],
+    "wins": 13,
+    "losses": 5
+   },
+   "mean_records_handed": 8.36,
+   "gold_recall_of_handed": 0.9247,
+   "gold_recall_n": 308,
+   "mean_context_tokens": 540.7,
+   "mean_answer_input_tokens": 641.3,
+   "mean_prompt_input_tokens": 641.3,
+   "answer_usd": 0.0871,
+   "search_latency_p50_p95_s": [
+    4.26,
+    8.54
+   ],
+   "mean_pool": 105.13,
+   "mean_recall_lane": 100,
+   "gate_paths": {
+    "gate": 308
+   },
+   "gate_usd_total": 15.898,
+   "gate_usd_per_q": 0.05162,
+   "gate_input_tokens_mean": 10620.0,
+   "gate_unmetered_calls": 0,
+   "gate_latency_p50_p95_s": [
+    3.81,
+    8.07
+   ]
+  },
+  {
+   "arm": "turn_context_k200",
+   "recall_mode": "turn_context",
+   "k": 200,
+   "file": "runs/turn_context/ksweep/locomo_tc_k200.json",
+   "n": 308,
+   "same_qa_ids_as_k50": true,
+   "accuracy": 91.88,
+   "vs_default_k50": {
+    "n": 308,
+    "delta_pts": 5.52,
+    "ci95_pts": [
+     1.95,
+     9.09
+    ],
+    "wins": 25,
+    "losses": 8
+   },
+   "vs_turn_context_k50": {
+    "n": 308,
+    "delta_pts": 2.92,
+    "ci95_pts": [
+     0.0,
+     5.84
+    ],
+    "wins": 15,
+    "losses": 6
+   },
+   "mean_records_handed": 8.44,
+   "gold_recall_of_handed": 0.9642,
+   "gold_recall_n": 308,
+   "mean_context_tokens": 548.3,
+   "mean_answer_input_tokens": 648.9,
+   "mean_prompt_input_tokens": 648.9,
+   "answer_usd": 0.088,
+   "search_latency_p50_p95_s": [
+    4.32,
+    8.88
+   ],
+   "mean_pool": 202.52,
+   "mean_recall_lane": 200,
+   "gate_paths": {
+    "gate": 308
+   },
+   "gate_usd_total": 26.317,
+   "gate_usd_per_q": 0.08545,
+   "gate_input_tokens_mean": 19029.0,
+   "gate_unmetered_calls": 0,
+   "gate_latency_p50_p95_s": [
+    3.88,
+    8.48
+   ]
+  }
+ ]
+}

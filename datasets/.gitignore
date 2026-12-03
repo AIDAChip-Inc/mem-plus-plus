@@ -1,8 +1,8 @@
 # Downloaded benchmark data is NEVER committed — it is fetched locally by
 # fetch.py and shared with the student out-of-band. Ignore the data dirs but
 # keep the fetch script + this file + the README.
-locomo/
-longmemeval/
+locomo
+longmemeval
 longbench/
 membench/
 

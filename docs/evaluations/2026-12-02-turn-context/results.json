@@ -1,0 +1,250 @@
+{
+  "evaluation": "turn_context recall (opt-in read path) vs default recall",
+  "date": "2026-12-02",
+  "engine_base": "c224b61 plus the turn_context change in this folder's pull request",
+  "pipeline_versions": {
+    "opus-5-5 selector, 3 lanes": "c67d2bcc5b0ce15a",
+    "gpt-4.1-mini selector, 3 lanes": "63be664e4206dd52",
+    "haiku-4-5 selector, 3 lanes (LongMemEval)": "7ac0aaf334a899c8",
+    "opus-5-5 selector, recall lane only": "d20a098f1d38203e"
+  },
+  "stats": "Accuracy in points (0-100). Paired deltas over questions; 95% CI = percentile bootstrap, 10,000 resamples (seed 0 for LoCoMo/LongMemEval, seed 20261202 for OrgMemBench). '3-run mean' = the harness run plus two re-answer/re-judge runs from the identical handed-over records (no new retrieval or selector call), so the spread measures answer and judge noise only.",
+  "headline": {
+    "locomo_1540": {
+      "source": "locomo_summary.json, haiku_full_summary.json",
+      "answerer": "gpt-4.1-mini",
+      "judge": "gpt-4o-mini (mem0 prompt)",
+      "k": 50,
+      "n": 1540,
+      "accuracy_mean3": {
+        "default": 86.69,
+        "selector_opus_5_5": 88.55,
+        "selector_haiku_4_5": 86.21,
+        "selector_gpt_4_1_mini": 85.0
+      },
+      "delta_vs_default": {
+        "selector_opus_5_5": {
+          "pts": 1.86,
+          "ci95": [
+            0.52,
+            3.25
+          ]
+        },
+        "selector_haiku_4_5": {
+          "pts": -0.48,
+          "ci95": [
+            -1.9,
+            0.91
+          ]
+        },
+        "selector_gpt_4_1_mini": {
+          "pts": -1.69,
+          "ci95": [
+            -3.2,
+            -0.17
+          ],
+          "note": "regression"
+        }
+      },
+      "records_handed": {
+        "default": 50,
+        "selector_opus_5_5": 8.03,
+        "selector_haiku_4_5": 4.8,
+        "selector_gpt_4_1_mini": 3.76
+      },
+      "gold_evidence_recall_of_handed": {
+        "default": 0.88,
+        "selector_opus_5_5": 0.885,
+        "selector_haiku_4_5": 0.82,
+        "selector_gpt_4_1_mini": 0.788
+      },
+      "selector_usd_per_question": {
+        "selector_opus_5_5": 0.03489,
+        "selector_haiku_4_5": 0.00603,
+        "selector_gpt_4_1_mini": 0.00203
+      }
+    },
+    "locomo_same_size_baselines": {
+      "source": "locomo_paper_summary.json",
+      "n": 1540,
+      "runs": "single run per arm",
+      "accuracy": {
+        "default_k8": 72.14,
+        "default_k24": 83.25,
+        "default_k50": 87.01,
+        "selector_opus_5_5_k50": 88.57
+      },
+      "delta_selector_minus_default_k8": {
+        "pts": 16.43,
+        "ci95": [
+          14.35,
+          18.57
+        ]
+      },
+      "delta_selector_minus_default_k24": {
+        "pts": 5.32,
+        "ci95": [
+          3.7,
+          7.01
+        ]
+      },
+      "lane_ablation_n1309": {
+        "three_lanes": 88.77,
+        "recall_lane_only": 86.94,
+        "delta_pts": 1.83,
+        "ci95": [
+          0.61,
+          3.06
+        ]
+      }
+    },
+    "locomo_k_sweep_308": {
+      "source": "ksweep_summary.json",
+      "n": 308,
+      "runs": "single run per arm",
+      "selector": "opus-5-5 medium",
+      "accuracy": {
+        "default_k50": 86.36,
+        "default_k100": 88.96,
+        "default_k200": 88.64,
+        "selector_k25": 88.31,
+        "selector_k50": 88.96,
+        "selector_k100": 91.56,
+        "selector_k200": 91.88
+      },
+      "delta_vs_default_k50": {
+        "selector_k100": {
+          "pts": 5.19,
+          "ci95": [
+            1.95,
+            8.77
+          ]
+        },
+        "selector_k200": {
+          "pts": 5.52,
+          "ci95": [
+            1.95,
+            9.09
+          ]
+        }
+      },
+      "selector_usd_per_question": {
+        "k25": 0.02864,
+        "k50": 0.03448,
+        "k100": 0.05162,
+        "k200": 0.08545
+      }
+    },
+    "locomo_selector_ladder_308": {
+      "source": "ladder_summary.json",
+      "n": 308,
+      "runs": "single run per arm",
+      "accuracy": {
+        "default": 86.36,
+        "gpt_4_1": 87.01,
+        "haiku_4_5": 88.31,
+        "sonnet_4_6": 88.31,
+        "opus_5_5": 88.96
+      },
+      "selector_usd_per_question": {
+        "gpt_4_1": 0.00965,
+        "haiku_4_5": 0.00596,
+        "sonnet_4_6": 0.01827,
+        "opus_5_5": 0.03448
+      }
+    },
+    "orgmembench_medium_73": {
+      "source": "orgmem_summary.json",
+      "harness": "eval/run_orgmembench.py (a reconstruction of the paper protocol)",
+      "judge": "gpt-4o-mini, 3 seeds",
+      "selector": "opus-5-5 medium",
+      "n": 73,
+      "score": {
+        "gpt-4.1-mini": {
+          "default": 53.66,
+          "turn_context": 60.74,
+          "delta": 7.07,
+          "ci95": [
+            1.22,
+            13.44
+          ],
+          "paper_mempp": 57.6
+        },
+        "gpt-4o-mini": {
+          "default": 48.42,
+          "turn_context": 50.33,
+          "delta": 1.91,
+          "ci95": [
+            -4.6,
+            8.47
+          ],
+          "paper_mempp": 44.2
+        }
+      },
+      "gold_evidence_recall_reaching_answerer": {
+        "default": 0.587,
+        "turn_context": 0.789
+      },
+      "questions_cut_by_40000_char_clamp": {
+        "default": 73,
+        "turn_context": 20
+      },
+      "selector_usd_per_question": 0.36055
+    },
+    "longmemeval_s": {
+      "source": "lme_summary.json, lme_notes.json",
+      "answerer": "gpt-4.1-mini",
+      "judge": "gpt-4o-mini (longmemeval prompt)",
+      "k": 50,
+      "coverage": "all three arms on the identical 500 questions, abstention included",
+      "accuracy_mean3_500": {
+        "default": 74.8,
+        "selector_opus_5_5": 80.2,
+        "selector_haiku_4_5": 73.93
+      },
+      "delta_opus_minus_default_500": {
+        "n": 500,
+        "pts": 5.4,
+        "ci95": [
+          2.53,
+          8.27
+        ]
+      },
+      "delta_haiku_minus_default_500": {
+        "n": 500,
+        "pts": -0.87,
+        "ci95": [
+          -4.6,
+          2.87
+        ]
+      },
+      "delta_opus_minus_haiku_500": {
+        "n": 500,
+        "pts": 6.27,
+        "ci95": [
+          2.73,
+          9.73
+        ]
+      },
+      "records_handed_500": {
+        "default": 50,
+        "selector_opus_5_5": 6.77,
+        "selector_haiku_4_5": 3.84
+      },
+      "selector_usd_per_question": {
+        "opus_5_5": 0.15851,
+        "haiku_4_5": 0.0275
+      }
+    }
+  },
+  "files": [
+    "locomo_summary.json",
+    "locomo_paper_summary.json",
+    "ksweep_summary.json",
+    "ladder_summary.json",
+    "haiku_full_summary.json",
+    "orgmem_summary.json",
+    "lme_summary.json",
+    "lme_notes.json"
+  ]
+}

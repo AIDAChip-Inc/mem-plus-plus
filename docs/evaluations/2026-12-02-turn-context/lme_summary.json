@@ -1,0 +1,598 @@
+{
+ "benchmark": "LongMemEval_S (longmemeval_s_cleaned.json), k=50, answer gpt-4.1-mini, judge gpt-4o-mini (longmemeval prompt), OpenAI embeddings, RRF w_vector=4, candidate_limit 50, lexical AND; one scope per question",
+ "method": "3 answer runs per arm (harness run + 2 re-answers from the identical handed-over records); acc = mean of 3 run accuracies, sd across runs; paired delta on per-question 3-run means, 10k bootstrap over questions, seed 0, 95% percentile CI",
+ "arms": {
+  "A": "default recall (k=50, no selector)",
+  "B": "turn_context, gate claude-opus-5-5 effort medium",
+  "C": "turn_context, gate claude-haiku-4-5-20251001 (no effort param)"
+ },
+ "rerun_prompt_mismatch_rows": {
+  "A": 0,
+  "B": 0,
+  "C": 0
+ },
+ "sets": {
+  "470_non_abstention": {
+   "arms": {
+    "A": {
+     "n": 470,
+     "acc_runs": [
+      74.47,
+      74.89,
+      74.68
+     ],
+     "acc_mean3": 74.68,
+     "acc_sd3": 0.21,
+     "gold_evidence_recall_of_handed_records": 0.9724,
+     "n_with_gold": 470,
+     "avg_records": 50,
+     "avg_context_tokens": 10342.1,
+     "search_latency_p50_p95_s": [
+      0.51,
+      3.27
+     ],
+     "per_type": {
+      "knowledge_update": {
+       "n": 72,
+       "acc_mean3": 89.35
+      },
+      "multi_session": {
+       "n": 121,
+       "acc_mean3": 57.02
+      },
+      "single_session_assistant": {
+       "n": 56,
+       "acc_mean3": 94.64
+      },
+      "single_session_preference": {
+       "n": 30,
+       "acc_mean3": 50.0
+      },
+      "single_session_user": {
+       "n": 64,
+       "acc_mean3": 99.48
+      },
+      "temporal_reasoning": {
+       "n": 127,
+       "acc_mean3": 67.72
+      }
+     }
+    },
+    "B": {
+     "n": 470,
+     "acc_runs": [
+      80.85,
+      81.28,
+      79.79
+     ],
+     "acc_mean3": 80.64,
+     "acc_sd3": 0.77,
+     "gold_evidence_recall_of_handed_records": 0.9418,
+     "n_with_gold": 470,
+     "avg_records": 6.82,
+     "avg_context_tokens": 1343.6,
+     "search_latency_p50_p95_s": [
+      4.56,
+      9.2
+     ],
+     "per_type": {
+      "knowledge_update": {
+       "n": 72,
+       "acc_mean3": 90.28
+      },
+      "multi_session": {
+       "n": 121,
+       "acc_mean3": 71.07
+      },
+      "single_session_assistant": {
+       "n": 56,
+       "acc_mean3": 94.64
+      },
+      "single_session_preference": {
+       "n": 30,
+       "acc_mean3": 54.44
+      },
+      "single_session_user": {
+       "n": 64,
+       "acc_mean3": 99.48
+      },
+      "temporal_reasoning": {
+       "n": 127,
+       "acc_mean3": 74.8
+      }
+     },
+     "gate_usd_per_q": 0.15842,
+     "gate_usd_total": 74.459,
+     "gate_unmetered_calls": 0,
+     "gate_latency_p50_p95_s": [
+      3.76,
+      8.49
+     ],
+     "gate_paths": {
+      "gate": 470
+     },
+     "gate_failures": {},
+     "mean_pool": 61.4
+    },
+    "C": {
+     "n": 470,
+     "acc_runs": [
+      72.98,
+      73.4,
+      72.98
+     ],
+     "acc_mean3": 73.12,
+     "acc_sd3": 0.25,
+     "gold_evidence_recall_of_handed_records": 0.7776,
+     "n_with_gold": 470,
+     "avg_records": 3.98,
+     "avg_context_tokens": 762.7,
+     "search_latency_p50_p95_s": [
+      2.64,
+      5.23
+     ],
+     "per_type": {
+      "knowledge_update": {
+       "n": 72,
+       "acc_mean3": 83.8
+      },
+      "multi_session": {
+       "n": 121,
+       "acc_mean3": 63.09
+      },
+      "single_session_assistant": {
+       "n": 56,
+       "acc_mean3": 94.05
+      },
+      "single_session_preference": {
+       "n": 30,
+       "acc_mean3": 38.89
+      },
+      "single_session_user": {
+       "n": 64,
+       "acc_mean3": 90.62
+      },
+      "temporal_reasoning": {
+       "n": 127,
+       "acc_mean3": 66.67
+      }
+     },
+     "gate_usd_per_q": 0.02752,
+     "gate_usd_total": 12.935,
+     "gate_unmetered_calls": 0,
+     "gate_latency_p50_p95_s": [
+      1.92,
+      4.28
+     ],
+     "gate_paths": {
+      "gate": 470
+     },
+     "gate_failures": {},
+     "mean_pool": 61.4
+    }
+   },
+   "deltas": {
+    "B-A": {
+     "n_paired": 470,
+     "delta_pts": 5.96,
+     "ci95_pts": [
+      2.98,
+      8.94
+     ],
+     "q_better": 54,
+     "q_worse": 21,
+     "per_type": {
+      "knowledge_update": {
+       "n": 72,
+       "delta_pts": 0.93
+      },
+      "multi_session": {
+       "n": 121,
+       "delta_pts": 14.05
+      },
+      "single_session_assistant": {
+       "n": 56,
+       "delta_pts": 0
+      },
+      "single_session_preference": {
+       "n": 30,
+       "delta_pts": 4.44
+      },
+      "single_session_user": {
+       "n": 64,
+       "delta_pts": 0.0
+      },
+      "temporal_reasoning": {
+       "n": 127,
+       "delta_pts": 7.09
+      }
+     }
+    },
+    "C-A": {
+     "n_paired": 470,
+     "delta_pts": -1.56,
+     "ci95_pts": [
+      -5.6,
+      2.41
+     ],
+     "q_better": 51,
+     "q_worse": 60,
+     "per_type": {
+      "knowledge_update": {
+       "n": 72,
+       "delta_pts": -5.56
+      },
+      "multi_session": {
+       "n": 121,
+       "delta_pts": 6.06
+      },
+      "single_session_assistant": {
+       "n": 56,
+       "delta_pts": -0.6
+      },
+      "single_session_preference": {
+       "n": 30,
+       "delta_pts": -11.11
+      },
+      "single_session_user": {
+       "n": 64,
+       "delta_pts": -8.85
+      },
+      "temporal_reasoning": {
+       "n": 127,
+       "delta_pts": -1.05
+      }
+     }
+    },
+    "B-C": {
+     "n_paired": 470,
+     "delta_pts": 7.52,
+     "ci95_pts": [
+      3.9,
+      11.21
+     ],
+     "q_better": 70,
+     "q_worse": 31,
+     "per_type": {
+      "knowledge_update": {
+       "n": 72,
+       "delta_pts": 6.48
+      },
+      "multi_session": {
+       "n": 121,
+       "delta_pts": 7.99
+      },
+      "single_session_assistant": {
+       "n": 56,
+       "delta_pts": 0.6
+      },
+      "single_session_preference": {
+       "n": 30,
+       "delta_pts": 15.56
+      },
+      "single_session_user": {
+       "n": 64,
+       "delta_pts": 8.85
+      },
+      "temporal_reasoning": {
+       "n": 127,
+       "delta_pts": 8.14
+      }
+     }
+    }
+   }
+  },
+  "500_all": {
+   "arms": {
+    "A": {
+     "n": 500,
+     "acc_runs": [
+      74.6,
+      75.0,
+      74.8
+     ],
+     "acc_mean3": 74.8,
+     "acc_sd3": 0.2,
+     "gold_evidence_recall_of_handed_records": 0.9606,
+     "n_with_gold": 500,
+     "avg_records": 50,
+     "avg_context_tokens": 10354.5,
+     "search_latency_p50_p95_s": [
+      0.51,
+      3.06
+     ],
+     "per_type": {
+      "knowledge_update": {
+       "n": 78,
+       "acc_mean3": 87.61
+      },
+      "multi_session": {
+       "n": 133,
+       "acc_mean3": 59.4
+      },
+      "single_session_assistant": {
+       "n": 56,
+       "acc_mean3": 94.64
+      },
+      "single_session_preference": {
+       "n": 30,
+       "acc_mean3": 50.0
+      },
+      "single_session_user": {
+       "n": 70,
+       "acc_mean3": 99.52
+      },
+      "temporal_reasoning": {
+       "n": 133,
+       "acc_mean3": 66.92
+      }
+     }
+    },
+    "B": {
+     "n": 500,
+     "acc_runs": [
+      80.6,
+      80.6,
+      79.4
+     ],
+     "acc_mean3": 80.2,
+     "acc_sd3": 0.69,
+     "gold_evidence_recall_of_handed_records": 0.9005,
+     "n_with_gold": 500,
+     "avg_records": 6.77,
+     "avg_context_tokens": 1326.2,
+     "search_latency_p50_p95_s": [
+      4.58,
+      9.22
+     ],
+     "per_type": {
+      "knowledge_update": {
+       "n": 78,
+       "acc_mean3": 88.03
+      },
+      "multi_session": {
+       "n": 133,
+       "acc_mean3": 71.68
+      },
+      "single_session_assistant": {
+       "n": 56,
+       "acc_mean3": 94.64
+      },
+      "single_session_preference": {
+       "n": 30,
+       "acc_mean3": 54.44
+      },
+      "single_session_user": {
+       "n": 70,
+       "acc_mean3": 99.52
+      },
+      "temporal_reasoning": {
+       "n": 133,
+       "acc_mean3": 73.68
+      }
+     },
+     "gate_usd_per_q": 0.15851,
+     "gate_usd_total": 79.254,
+     "gate_unmetered_calls": 0,
+     "gate_latency_p50_p95_s": [
+      3.81,
+      8.51
+     ],
+     "gate_paths": {
+      "gate": 500
+     },
+     "gate_failures": {},
+     "mean_pool": 61.38
+    },
+    "C": {
+     "n": 500,
+     "acc_runs": [
+      73.8,
+      74.4,
+      73.6
+     ],
+     "acc_mean3": 73.93,
+     "acc_sd3": 0.42,
+     "gold_evidence_recall_of_handed_records": 0.7348,
+     "n_with_gold": 500,
+     "avg_records": 3.84,
+     "avg_context_tokens": 738.4,
+     "search_latency_p50_p95_s": [
+      2.6,
+      5.2
+     ],
+     "per_type": {
+      "knowledge_update": {
+       "n": 78,
+       "acc_mean3": 83.76
+      },
+      "multi_session": {
+       "n": 133,
+       "acc_mean3": 65.16
+      },
+      "single_session_assistant": {
+       "n": 56,
+       "acc_mean3": 94.05
+      },
+      "single_session_preference": {
+       "n": 30,
+       "acc_mean3": 38.89
+      },
+      "single_session_user": {
+       "n": 70,
+       "acc_mean3": 91.43
+      },
+      "temporal_reasoning": {
+       "n": 133,
+       "acc_mean3": 67.17
+      }
+     },
+     "gate_usd_per_q": 0.0275,
+     "gate_usd_total": 13.751,
+     "gate_unmetered_calls": 0,
+     "gate_latency_p50_p95_s": [
+      1.89,
+      4.2
+     ],
+     "gate_paths": {
+      "gate": 500
+     },
+     "gate_failures": {},
+     "mean_pool": 61.38
+    }
+   },
+   "deltas": {
+    "B-A": {
+     "n_paired": 500,
+     "delta_pts": 5.4,
+     "ci95_pts": [
+      2.53,
+      8.27
+     ],
+     "q_better": 55,
+     "q_worse": 23,
+     "per_type": {
+      "knowledge_update": {
+       "n": 78,
+       "delta_pts": 0.43
+      },
+      "multi_session": {
+       "n": 133,
+       "delta_pts": 12.28
+      },
+      "single_session_assistant": {
+       "n": 56,
+       "delta_pts": 0
+      },
+      "single_session_preference": {
+       "n": 30,
+       "delta_pts": 4.44
+      },
+      "single_session_user": {
+       "n": 70,
+       "delta_pts": 0.0
+      },
+      "temporal_reasoning": {
+       "n": 133,
+       "delta_pts": 6.77
+      }
+     }
+    },
+    "C-A": {
+     "n_paired": 500,
+     "delta_pts": -0.87,
+     "ci95_pts": [
+      -4.6,
+      2.87
+     ],
+     "q_better": 55,
+     "q_worse": 60,
+     "per_type": {
+      "knowledge_update": {
+       "n": 78,
+       "delta_pts": -3.85
+      },
+      "multi_session": {
+       "n": 133,
+       "delta_pts": 5.76
+      },
+      "single_session_assistant": {
+       "n": 56,
+       "delta_pts": -0.6
+      },
+      "single_session_preference": {
+       "n": 30,
+       "delta_pts": -11.11
+      },
+      "single_session_user": {
+       "n": 70,
+       "delta_pts": -8.1
+      },
+      "temporal_reasoning": {
+       "n": 133,
+       "delta_pts": 0.25
+      }
+     }
+    },
+    "B-C": {
+     "n_paired": 500,
+     "delta_pts": 6.27,
+     "ci95_pts": [
+      2.73,
+      9.73
+     ],
+     "q_better": 70,
+     "q_worse": 37,
+     "per_type": {
+      "knowledge_update": {
+       "n": 78,
+       "delta_pts": 4.27
+      },
+      "multi_session": {
+       "n": 133,
+       "delta_pts": 6.52
+      },
+      "single_session_assistant": {
+       "n": 56,
+       "delta_pts": 0.6
+      },
+      "single_session_preference": {
+       "n": 30,
+       "delta_pts": 15.56
+      },
+      "single_session_user": {
+       "n": 70,
+       "delta_pts": 8.1
+      },
+      "temporal_reasoning": {
+       "n": 133,
+       "delta_pts": 6.52
+      }
+     }
+    }
+   }
+  }
+ },
+ "notes": {
+  "coverage": {
+   "A": "all 500 (470 non-abstention + 30 abstention), one harness run with --no-exclude-abstention --reuse-ingest",
+   "B": "all 500, run in three parts with the same code, settings and flags (--reuse-ingest, --no-exclude-abstention; gate claude-opus-5-5, effort medium; pipeline_version c67d2bcc5b0ce15a in every part): 329 of the 470 non-abstention questions (a seed-0 random sample) first, then the remaining 141 non-abstention and the 30 abstention questions.",
+   "C": "all 500"
+  },
+  "acc_mean3_on_first_B_subset_329": {
+   "A": {
+    "runs": [
+     72.95,
+     73.25,
+     73.25
+    ],
+    "mean3": 73.15
+   },
+   "B": {
+    "runs": [
+     81.16,
+     81.46,
+     79.94
+    ],
+    "mean3": 80.85
+   },
+   "C": {
+    "runs": [
+     73.25,
+     74.16,
+     74.16
+    ],
+    "mean3": 73.86
+   }
+  },
+  "ingest_repair": "Before the runs, 4 scopes left partly ingested by an interrupted earlier run (lme_618f13b2 463/506, lme_72e3ee87 430/496, lme_c4ea545c 396/489, lme_01493427 328/487 rows) were deleted (1,617 memory rows and their tag links, benchmark database only); 126 scopes were empty. Arm A re-ingested all 130; after A, every one of the 500 scopes held exactly its expected distinct-turn count (245,950 rows).",
+  "runs_in_parts": "B ran in three parts and C in two, same code, settings and flags; the merged results were checked to have identical recall parameters and answer/judge configuration. pipeline_version: B c67d2bcc5b0ce15a, C 7ac0aaf334a899c8 (gate model differs).",
+  "reruns": "rep2/rep3 = re-answer + re-judge from the exact handed-over records (cards_sidecar_lme.py + rerun_answers_lme.py), no retrieval, no gate; 0 prompt-token mismatches in every rerun.",
+  "c_empty_deliveries": "Haiku gate handed over 0 records on 44 of 500 questions (C), Opus on 0 of 500.",
+  "selector_and_answer_usd": {
+   "B_gate_500": 79.25,
+   "C_gate_500": 13.75,
+   "answer_and_judge_per_arm": "under $3 per arm, re-answer runs included"
+  }
+ }
+}

@@ -131,3 +131,26 @@ def resolve_model(name_or_id: str | None) -> str:
     if not name_or_id:
         return EXTRACTION_MODEL
     return MEMORY_LLM_MODELS.get(name_or_id.strip().lower(), name_or_id)
+
+# ── Turn-context recall (opt-in read path, memory.turn_context) ─────────────────
+# window -> parallel candidate lanes -> fuse -> live-context dedup -> one listwise
+# LLM gate. OFF by default: recall_facts and every published number are unchanged
+# unless MEMORY_TURN_CONTEXT=1. The tunables below build
+# memory.turn_context.TurnContextConfig (TurnContextConfig.from_env()).
+MEMORY_TURN_CONTEXT = _flag("MEMORY_TURN_CONTEXT", False)
+# The gate model and effort (a full model id; friendly names go through resolve_model;
+# a gpt- or openai: id goes to OpenAI, see memory.llm.json_schema_call).
+MEMORY_TURN_CONTEXT_GATE_MODEL = os.environ.get("MEMORY_TURN_CONTEXT_GATE_MODEL", "claude-opus-5-5")
+MEMORY_TURN_CONTEXT_GATE_EFFORT = os.environ.get("MEMORY_TURN_CONTEXT_GATE_EFFORT", "medium")
+MEMORY_TURN_CONTEXT_GATE_TIMEOUT_SECONDS = float(os.environ.get("MEMORY_TURN_CONTEXT_GATE_TIMEOUT_SECONDS", "29.0"))
+# Hard cap on the gate; past it the turn takes the no-LLM path.
+MEMORY_TURN_CONTEXT_TOTAL_CAP_SECONDS = float(os.environ.get("MEMORY_TURN_CONTEXT_TOTAL_CAP_SECONDS", "30.0"))
+# Deadline on the window read, each lane and the live-context read.
+MEMORY_TURN_CONTEXT_SEARCH_TIMEOUT_SECONDS = float(os.environ.get("MEMORY_TURN_CONTEXT_SEARCH_TIMEOUT_SECONDS", "10.0"))
+# Rows the no-LLM path (gate failed / switched off) injects: MEMORY_RECALL_K.
+MEMORY_TURN_CONTEXT_NO_LLM_MAX_ROWS = int(os.environ.get("MEMORY_TURN_CONTEXT_NO_LLM_MAX_ROWS", str(MEMORY_RECALL_K)))
+# Live-context dedup windows (chars of chat after a same-session memory).
+MEMORY_TURN_CONTEXT_DEDUP_RESUMED_CHARS = int(os.environ.get("MEMORY_TURN_CONTEXT_DEDUP_RESUMED_CHARS", "200000"))
+MEMORY_TURN_CONTEXT_DEDUP_REBUILT_CHARS = int(os.environ.get("MEMORY_TURN_CONTEXT_DEDUP_REBUILT_CHARS", "20000"))
+# Comma-separated lane names in fusion order (each needs a wired adapter).
+MEMORY_TURN_CONTEXT_LANES = os.environ.get("MEMORY_TURN_CONTEXT_LANES", "recall,vector,keyword")

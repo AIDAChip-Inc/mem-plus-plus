@@ -1,0 +1,42 @@
+{
+ "coverage": {
+  "A": "all 500 (470 non-abstention + 30 abstention), one harness run with --no-exclude-abstention --reuse-ingest",
+  "B": "all 500, run in three parts with the same code, settings and flags (--reuse-ingest, --no-exclude-abstention; gate claude-opus-5-5, effort medium; pipeline_version c67d2bcc5b0ce15a in every part): 329 of the 470 non-abstention questions (a seed-0 random sample) first, then the remaining 141 non-abstention and the 30 abstention questions.",
+  "C": "all 500"
+ },
+ "acc_mean3_on_first_B_subset_329": {
+  "A": {
+   "runs": [
+    72.95,
+    73.25,
+    73.25
+   ],
+   "mean3": 73.15
+  },
+  "B": {
+   "runs": [
+    81.16,
+    81.46,
+    79.94
+   ],
+   "mean3": 80.85
+  },
+  "C": {
+   "runs": [
+    73.25,
+    74.16,
+    74.16
+   ],
+   "mean3": 73.86
+  }
+ },
+ "ingest_repair": "Before the runs, 4 scopes left partly ingested by an interrupted earlier run (lme_618f13b2 463/506, lme_72e3ee87 430/496, lme_c4ea545c 396/489, lme_01493427 328/487 rows) were deleted (1,617 memory rows and their tag links, benchmark database only); 126 scopes were empty. Arm A re-ingested all 130; after A, every one of the 500 scopes held exactly its expected distinct-turn count (245,950 rows).",
+ "runs_in_parts": "B ran in three parts and C in two, same code, settings and flags; the merged results were checked to have identical recall parameters and answer/judge configuration. pipeline_version: B c67d2bcc5b0ce15a, C 7ac0aaf334a899c8 (gate model differs).",
+ "reruns": "rep2/rep3 = re-answer + re-judge from the exact handed-over records (cards_sidecar_lme.py + rerun_answers_lme.py), no retrieval, no gate; 0 prompt-token mismatches in every rerun.",
+ "c_empty_deliveries": "Haiku gate handed over 0 records on 44 of 500 questions (C), Opus on 0 of 500.",
+ "selector_and_answer_usd": {
+  "B_gate_500": 79.25,
+  "C_gate_500": 13.75,
+  "answer_and_judge_per_arm": "under $3 per arm, re-answer runs included"
+ }
+}

@@ -375,6 +375,46 @@ The paper fixes *k* = 50 everywhere and varies only these settings across benchm
 | Lexical matching | conjunctive | disjunctive | conjunctive |
 | Environment | `MEMORY_EMBEDDING_BACKEND=onnx`<br>`MEMORY_RRF_W_VECTOR=4`<br>`MEMORY_CANDIDATE_LIMIT=50`<br>`MEMORY_LEXICAL_OR=0` | `MEMORY_EMBEDDING_BACKEND=openai`<br>defaults otherwise | `MEMORY_EMBEDDING_BACKEND=openai`<br>`MEMORY_RRF_W_VECTOR=4`<br>`MEMORY_CANDIDATE_LIMIT=50`<br>`MEMORY_LEXICAL_OR=0` |
 
+### Turn-context recall (opt-in)
+
+Off by default; `recall_facts` and every published number are unchanged unless it is
+switched on. With `MEMORY_TURN_CONTEXT=1`, `recall_facts` (same arguments, same row shape)
+runs three candidate lanes in parallel (the default hybrid recall at *k*, a pgvector lane
+and a salient-term keyword lane, each limited to the caller's scope and as-of bound),
+fuses them into one pool (8 to 13 rows more than *k* in the evaluations below), and makes **one listwise LLM call** that
+picks the rows the request needs. The kept rows and the selector's `maybe` rows are
+returned, kept first. If the selector fails or passes its time cap, the first
+`MEMORY_TURN_CONTEXT_NO_LLM_MAX_ROWS` pool rows are returned instead. A conversation window
+(prior messages shaping the lane queries) and a live-context dedup are available to agent
+callers through `memory.recall.recall_turn_context_with_meta(..., window=...)` and the
+`memory.turn_context` ports.
+
+```bash
+uv sync --extra llm            # Anthropic selector; add --extra openai for a gpt- selector
+export MEMORY_TURN_CONTEXT=1
+export MEMORY_TURN_CONTEXT_GATE_MODEL=claude-opus-5-5   # the selector model
+```
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `MEMORY_TURN_CONTEXT` | `0` | Route `recall_facts` through turn-context recall. |
+| `MEMORY_TURN_CONTEXT_GATE_MODEL` | `claude-opus-5-5` | Selector model. A `gpt-` or `openai:` id goes to OpenAI. |
+| `MEMORY_TURN_CONTEXT_GATE_EFFORT` | `medium` | Selector effort (OpenAI: `reasoning_effort`, reasoning models only). |
+| `MEMORY_TURN_CONTEXT_GATE_TIMEOUT_SECONDS` | `29.0` | Timeout on the selector call. |
+| `MEMORY_TURN_CONTEXT_TOTAL_CAP_SECONDS` | `30.0` | Hard cap on the selector; past it the no-LLM path is taken. |
+| `MEMORY_TURN_CONTEXT_SEARCH_TIMEOUT_SECONDS` | `10.0` | Deadline on the window read and on each lane. |
+| `MEMORY_TURN_CONTEXT_NO_LLM_MAX_ROWS` | `24` | Rows returned when the selector fails or is off. |
+| `MEMORY_TURN_CONTEXT_LANES` | `recall,vector,keyword` | Lanes, in fusion order. |
+| `MEMORY_TURN_CONTEXT_DEDUP_RESUMED_CHARS`, `_REBUILT_CHARS` | `200000`, `20000` | Live-context dedup windows (agent callers only). |
+
+**Choosing the selector.** The selector's strength decides whether this helps. In the
+[2026-12-02 evaluation](docs/evaluations/2026-12-02-turn-context/README.md) on LoCoMo
+(1,540 questions, *k* = 50): `claude-opus-5-5` +1.86 points over default recall at
+$0.035 per recall; `claude-haiku-4-5` −0.48 (not significant) at $0.006; `gpt-4.1-mini`
+−1.69 (a significant regression) at $0.002. Cost grows with the length of the stored rows:
+the Opus selector cost $0.159 per recall on LongMemEval<sub>S</sub> and $0.361 on
+OrgMemBench, and adds about 4–10 s median latency per recall.
+
 # Evaluation
 
 <p align="center">
@@ -432,6 +472,8 @@ uv run python -m eval.run_locomo --k 50 \
 | `--fraction`, `--limit` | Evaluate a deterministic fraction of questions, or cap the number of conversations. |
 | `--reuse-ingest` | Skip ingest for scopes that already hold memories. |
 | `--stub` | In-memory backend with echo answer and judge, for wiring checks. |
+| `--recall {default,turn_context}` | Read path. `default` is the engine's hybrid recall (all published numbers); `turn_context` is the opt-in turn-context recall, with the selector model from `MEMORY_TURN_CONTEXT_GATE_MODEL`. The results JSON records `recall_params.recall_mode` and the pipeline description, and each question's selector path, pool size, cost and latency. |
+| `--turn-context-gate {llm,keep_all}` | With `--recall turn_context`: `llm` is the listwise selector; `keep_all` keeps every pool row at no cost (a lanes-only control). |
 | `--judge-prompt {repo,mem0,longmemeval}` | Judge prompt. The default depends on the benchmark (below). |
 | `--exclude-adversarial` / `--no-exclude-adversarial` | LoCoMo only. Drop the 446 category-5 (adversarial) questions. On by default, giving the paper's 1,540. |
 | `--exclude-abstention` / `--no-exclude-abstention` | LongMemEval only. Drop the 30 abstention (`_abs`) questions. On by default, giving the paper's 470. |
@@ -447,6 +489,25 @@ this scope policy, so their isolation settings cannot be established from the RE
 
 `eval.run_longmemeval`, `eval.run_longbench` and `eval.run_membench` take the same flags,
 except that each question filter exists only for its own benchmark.
+
+**OrgMemBench runner.** `eval/run_orgmembench.py` runs OrgMemBench with the paper's models:
+it imports the benchmark's corpus loader, neutral answerer (with its 40,000-character
+context cut) and rubric judge from an OrgMemBench checkout and calls them unchanged, sets
+the OrgMemBench profile of the table above, and runs in phases that share one output
+directory: `ingest`, `retrieve` (`--recall default|turn_context`), `answer`
+(`--answerer gpt-4o-mini|gpt-4.1-mini`), `judge` (`gpt-4o-mini`, seeds 1–3) and `summarize`
+(scores, paired bootstrap CIs, how much context and gold evidence reach the answerer).
+`--max-usd` caps the summed spend of all phases. It is a reconstruction of the paper's
+protocol, not the paper's harness.
+
+```bash
+O="--orgmembench-dir ../orgmembench --out runs/orgmem"; RUN=$(uuidgen)
+uv run --extra openai --extra llm python -m eval.run_orgmembench ingest $O --run-id $RUN
+uv run --extra openai --extra llm python -m eval.run_orgmembench retrieve $O --run-id $RUN --recall default
+uv run --extra openai --extra llm python -m eval.run_orgmembench answer $O --recall default --answerer gpt-4.1-mini
+uv run --extra openai --extra llm python -m eval.run_orgmembench judge $O --recall default --answerer gpt-4.1-mini
+uv run --extra openai --extra llm python -m eval.run_orgmembench summarize $O
+```
 
 **Judge prompts.** The harness ships three judge prompts. The default for each benchmark is the
 one the paper used:
@@ -472,6 +533,26 @@ The paper's results are summarized in the next section.
 # Results
 
 The dated self-run evaluations below are separate from the historical paper evaluation. The original benchmark tables that follow, except [Independent reproduction](#independent-reproduction), are **as reported in the [Mem++ paper](https://arxiv.org/abs/2610.02002)** (Tables 1 to 4 and 7, Figure 4), using a `gpt-4o-mini` judge on a 0 to 100 scale. Within those answerer blocks, **bold** marks the best result and <ins>underline</ins> the second best, as in the paper.
+
+### Turn-context recall — 2026-12-02
+
+Opt-in turn-context recall (lanes + one listwise LLM selector) against default recall, with
+the paper's answerers, `gpt-4o-mini` judge, *k* = 50 and paired 95% bootstrap CIs.
+Accuracy on LoCoMo and LongMemEval<sub>S</sub> is a 3-run mean (re-answering the same
+records); OrgMemBench is a mean over 3 judge seeds.
+
+| Benchmark | n | Answerer | Default | Turn-context (Opus 5.5 selector) | Δ (95% CI) | Selector $/q |
+|---|---|---|---|---|---|---|
+| LoCoMo | 1,540 | `gpt-4.1-mini` | 86.69 | **88.55** | +1.86 (0.52 to 3.25) | 0.035 |
+| LongMemEval<sub>S</sub> | 500 | `gpt-4.1-mini` | 74.80 | **80.20** | +5.40 (2.53 to 8.27) | 0.159 |
+| OrgMemBench (medium) | 73 | `gpt-4.1-mini` | 53.66 | **60.74** | +7.07 (1.22 to 13.44) | 0.361 |
+| OrgMemBench (medium) | 73 | `gpt-4o-mini` | 48.42 | 50.33 | +1.91 (−4.60 to 8.47) | 0.361 |
+
+Weaker selectors do not help: on LoCoMo `claude-haiku-4-5` is −0.48 (−1.90 to 0.91) and
+`gpt-4.1-mini` is a regression, −1.69 (−3.20 to −0.17); on LongMemEval<sub>S</sub> (all 500
+questions) `claude-haiku-4-5` is −0.87 (−4.60 to 2.87). The OrgMemBench runner is a reconstruction
+of the paper protocol whose default scores differ from the paper's. See the
+[protocol, all arms, costs and limitations](docs/evaluations/2026-12-02-turn-context/README.md).
 
 ### OrgMemBench official-harness run — 2026-10-15
 
@@ -713,6 +794,7 @@ mempp/
 ├── memory/                  the engine
 │   ├── store.py             write path, multi-index recall, weighted RRF, recency slots
 │   ├── recall.py            public API: store_facts, store_facts_verbatim, recall_facts
+│   ├── turn_context/        opt-in turn-context recall: lanes, fusion, listwise LLM selector
 │   ├── consolidation.py     optional near-duplicate grouping and conflict labelling
 │   ├── extraction.py        optional LLM fact extraction
 │   ├── embeddings/          ONNX MiniLM-384 and OpenAI backends

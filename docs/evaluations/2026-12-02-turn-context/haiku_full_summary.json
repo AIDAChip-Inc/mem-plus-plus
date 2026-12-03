@@ -1,0 +1,406 @@
+{
+  "benchmark": "LoCoMo full (1,540 q, cat 5 excluded), k=50, answer gpt-4.1-mini, judge gpt-4o-mini (mem0 prompt), --reuse-ingest on a dedicated local database",
+  "method": "3 answer runs per arm on the same handed-over records (run 1 = harness run; runs 2-3 = rerun_answers.py re-answer + re-judge, no retrieval, no gate). Paired deltas on each question's 3-run mean; 95% CI = 10k bootstrap over questions, seed 0. Gold-evidence recall = eval.metrics.recall_at_k(gold_turn_ids, retrieved_turn_ids) over handed-over records.",
+  "n_questions": 1540,
+  "arms": {
+    "haiku45": {
+      "label": "turn_context, gate claude-haiku-4-5-20251001 (no effort param)",
+      "files": [
+        "runs/turn_context/ladder/locomo_tc_haiku45_full.json",
+        "runs/turn_context/ladder/locomo_tc_haiku45_full_rep2.json",
+        "runs/turn_context/ladder/locomo_tc_haiku45_full_rep3.json"
+      ],
+      "accuracy_runs": [
+        86.23,
+        86.1,
+        86.3
+      ],
+      "accuracy_mean3": 86.21,
+      "accuracy_sd_run_to_run": 0.1,
+      "questions_with_a_verdict_flip_across_runs": 37,
+      "per_category_mean3": {
+        "multi_hop": 81.68,
+        "open_domain": 60.07,
+        "single_hop": 91.68,
+        "temporal": 83.7
+      },
+      "avg_records_kept": 4.8,
+      "records_kept_p50_p95": [
+        4,
+        11
+      ],
+      "gold_evidence_recall_of_kept_records": 0.82,
+      "n_with_gold": 1536,
+      "avg_context_tokens": 333.4,
+      "search_latency_p50_p95_s": [
+        2.62,
+        5.24
+      ],
+      "gate_models": [
+        "claude-haiku-4-5-20251001"
+      ],
+      "gate_paths": {
+        "gate": 1540
+      },
+      "gate_failures": {},
+      "gate_usd_total": 9.2855,
+      "gate_usd_per_q": 0.00603,
+      "gate_unmetered_calls": 0,
+      "gate_latency_p50_p95_s": [
+        2.04,
+        4.47
+      ],
+      "mean_pool": 58.22,
+      "mean_kept_yes": 2.93,
+      "mean_kept_maybe": 1.87
+    },
+    "default": {
+      "label": "default recall (k=50, no selector)",
+      "files": [
+        "runs/turn_context/full/locomo_baseline.json",
+        "runs/turn_context/full/locomo_baseline_rep2.json",
+        "runs/turn_context/full/locomo_baseline_rep3.json"
+      ],
+      "accuracy_runs": [
+        87.01,
+        86.49,
+        86.56
+      ],
+      "accuracy_mean3": 86.69,
+      "accuracy_sd_run_to_run": 0.28,
+      "questions_with_a_verdict_flip_across_runs": 44,
+      "per_category_mean3": {
+        "multi_hop": 83.45,
+        "open_domain": 66.32,
+        "single_hop": 92.94,
+        "temporal": 79.23
+      },
+      "avg_records_kept": 50,
+      "records_kept_p50_p95": [
+        50,
+        50
+      ],
+      "gold_evidence_recall_of_kept_records": 0.8802,
+      "n_with_gold": 1536,
+      "avg_context_tokens": 2976.0,
+      "search_latency_p50_p95_s": [
+        0.44,
+        0.57
+      ],
+      "gate_usd_per_q": 0.0,
+      "gate_latency_p50_p95_s": null
+    },
+    "opus55": {
+      "label": "turn_context, gate claude-opus-5-5 medium",
+      "files": [
+        "runs/turn_context/full/locomo_tc_opus.json",
+        "runs/turn_context/full/locomo_tc_opus_rep2.json",
+        "runs/turn_context/full/locomo_tc_opus_rep3.json"
+      ],
+      "accuracy_runs": [
+        88.57,
+        88.51,
+        88.57
+      ],
+      "accuracy_mean3": 88.55,
+      "accuracy_sd_run_to_run": 0.04,
+      "questions_with_a_verdict_flip_across_runs": 25,
+      "per_category_mean3": {
+        "multi_hop": 85.93,
+        "open_domain": 68.75,
+        "single_hop": 93.66,
+        "temporal": 83.39
+      },
+      "avg_records_kept": 8.03,
+      "records_kept_p50_p95": [
+        7,
+        17
+      ],
+      "gold_evidence_recall_of_kept_records": 0.8847,
+      "n_with_gold": 1536,
+      "avg_context_tokens": 527.4,
+      "search_latency_p50_p95_s": [
+        4.14,
+        8.37
+      ],
+      "gate_models": [
+        "claude-opus-5-5"
+      ],
+      "gate_paths": {
+        "failed": 1,
+        "gate": 1539
+      },
+      "gate_failures": {
+        "timeout": 1
+      },
+      "gate_usd_total": 53.7301,
+      "gate_usd_per_q": 0.03489,
+      "gate_unmetered_calls": 1,
+      "gate_latency_p50_p95_s": [
+        3.69,
+        7.93
+      ],
+      "mean_pool": 58.22,
+      "mean_kept_yes": 6.09,
+      "mean_kept_maybe": 1.91
+    },
+    "gpt41mini": {
+      "label": "turn_context, gate gpt-4.1-mini",
+      "files": [
+        "runs/turn_context/full/locomo_tc_gpt41mini.json",
+        "runs/turn_context/full/locomo_tc_gpt41mini_rep2.json",
+        "runs/turn_context/full/locomo_tc_gpt41mini_rep3.json"
+      ],
+      "accuracy_runs": [
+        84.87,
+        84.87,
+        85.26
+      ],
+      "accuracy_mean3": 85.0,
+      "accuracy_sd_run_to_run": 0.22,
+      "questions_with_a_verdict_flip_across_runs": 41,
+      "per_category_mean3": {
+        "multi_hop": 79.55,
+        "open_domain": 63.19,
+        "single_hop": 91.08,
+        "temporal": 80.37
+      },
+      "avg_records_kept": 3.76,
+      "records_kept_p50_p95": [
+        3,
+        9
+      ],
+      "gold_evidence_recall_of_kept_records": 0.7881,
+      "n_with_gold": 1536,
+      "avg_context_tokens": 252.6,
+      "search_latency_p50_p95_s": [
+        2.75,
+        6.02
+      ],
+      "gate_models": [
+        "gpt-4.1-mini"
+      ],
+      "gate_paths": {
+        "gate": 1540
+      },
+      "gate_failures": {},
+      "gate_usd_total": 3.1245,
+      "gate_usd_per_q": 0.00203,
+      "gate_unmetered_calls": 0,
+      "gate_latency_p50_p95_s": [
+        2.11,
+        5.33
+      ],
+      "mean_pool": 58.22,
+      "mean_kept_yes": 2.23,
+      "mean_kept_maybe": 1.53
+    }
+  },
+  "pairs": [
+    {
+      "pair": "haiku45 - default",
+      "n": 1540,
+      "delta_pts_mean3": -0.48,
+      "ci95_pts_mean3": [
+        -1.9,
+        0.91
+      ],
+      "delta_pts_run1_only": -0.78,
+      "ci95_pts_run1_only": [
+        -2.34,
+        0.71
+      ],
+      "per_run_deltas_pts": [
+        -0.78,
+        -0.39,
+        -0.26
+      ],
+      "wins_losses_by_3run_mean": {
+        "wins": 85,
+        "losses": 93,
+        "ties": 1362
+      },
+      "wins_losses_stable_3of3_vs_0of3": {
+        "wins": 48,
+        "losses": 55
+      },
+      "per_category": [
+        {
+          "category": "multi_hop",
+          "n": 282,
+          "delta_pts_mean3": -1.77,
+          "ci95_pts_mean3": [
+            -5.44,
+            1.89
+          ]
+        },
+        {
+          "category": "open_domain",
+          "n": 96,
+          "delta_pts_mean3": -6.25,
+          "ci95_pts_mean3": [
+            -14.24,
+            1.39
+          ]
+        },
+        {
+          "category": "single_hop",
+          "n": 841,
+          "delta_pts_mean3": -1.27,
+          "ci95_pts_mean3": [
+            -2.77,
+            0.16
+          ]
+        },
+        {
+          "category": "temporal",
+          "n": 321,
+          "delta_pts_mean3": 4.47,
+          "ci95_pts_mean3": [
+            0.62,
+            8.41
+          ]
+        }
+      ]
+    },
+    {
+      "pair": "haiku45 - opus55",
+      "n": 1540,
+      "delta_pts_mean3": -2.34,
+      "ci95_pts_mean3": [
+        -3.64,
+        -1.06
+      ],
+      "delta_pts_run1_only": -2.34,
+      "ci95_pts_run1_only": [
+        -3.7,
+        -0.97
+      ],
+      "per_run_deltas_pts": [
+        -2.34,
+        -2.4,
+        -2.27
+      ],
+      "wins_losses_by_3run_mean": {
+        "wins": 53,
+        "losses": 94,
+        "ties": 1393
+      },
+      "wins_losses_stable_3of3_vs_0of3": {
+        "wins": 31,
+        "losses": 59
+      },
+      "per_category": [
+        {
+          "category": "multi_hop",
+          "n": 282,
+          "delta_pts_mean3": -4.26,
+          "ci95_pts_mean3": [
+            -7.33,
+            -1.3
+          ]
+        },
+        {
+          "category": "open_domain",
+          "n": 96,
+          "delta_pts_mean3": -8.68,
+          "ci95_pts_mean3": [
+            -15.62,
+            -2.08
+          ]
+        },
+        {
+          "category": "single_hop",
+          "n": 841,
+          "delta_pts_mean3": -1.98,
+          "ci95_pts_mean3": [
+            -3.49,
+            -0.48
+          ]
+        },
+        {
+          "category": "temporal",
+          "n": 321,
+          "delta_pts_mean3": 0.31,
+          "ci95_pts_mean3": [
+            -3.12,
+            3.74
+          ]
+        }
+      ]
+    },
+    {
+      "pair": "haiku45 - gpt41mini",
+      "n": 1540,
+      "delta_pts_mean3": 1.21,
+      "ci95_pts_mean3": [
+        -0.17,
+        2.62
+      ],
+      "delta_pts_run1_only": 1.36,
+      "ci95_pts_run1_only": [
+        -0.13,
+        2.86
+      ],
+      "per_run_deltas_pts": [
+        1.36,
+        1.23,
+        1.04
+      ],
+      "wins_losses_by_3run_mean": {
+        "wins": 97,
+        "losses": 71,
+        "ties": 1372
+      },
+      "wins_losses_stable_3of3_vs_0of3": {
+        "wins": 58,
+        "losses": 46
+      },
+      "per_category": [
+        {
+          "category": "multi_hop",
+          "n": 282,
+          "delta_pts_mean3": 2.13,
+          "ci95_pts_mean3": [
+            -1.06,
+            5.44
+          ]
+        },
+        {
+          "category": "open_domain",
+          "n": 96,
+          "delta_pts_mean3": -3.12,
+          "ci95_pts_mean3": [
+            -11.11,
+            4.86
+          ]
+        },
+        {
+          "category": "single_hop",
+          "n": 841,
+          "delta_pts_mean3": 0.59,
+          "ci95_pts_mean3": [
+            -0.95,
+            2.14
+          ]
+        },
+        {
+          "category": "temporal",
+          "n": 321,
+          "delta_pts_mean3": 3.32,
+          "ci95_pts_mean3": [
+            -0.42,
+            7.17
+          ]
+        }
+      ]
+    }
+  ],
+  "spend_usd": {
+    "haiku_gate_usd_metered": 9.2855,
+    "run1_answer_judge_usd_est": 0.789,
+    "reruns_usd_est": 0.858,
+    "failed_attempt1_gate_usd": 4.8324,
+    "total_this_task_usd": 15.76
+  }
+}

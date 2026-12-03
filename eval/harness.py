@@ -125,6 +125,11 @@ class QAResult:
     # excerpts; see NOTICE -- they stay under CC BY-NC 4.0.)
     question: str | None = None
     primary_gold: str | None = None
+    # Turn-context recall only (``--recall turn_context``): how this question's
+    # rows were chosen (path, lane sizes, pool, kept/maybe) and what the gate
+    # cost (tokens, $, latency). None on the default recall path. The gate's
+    # time is inside ``latency_s``: it is part of producing the cards.
+    turn_context: dict | None = None
 
 
 def _map_recall_to_turn_ids(
@@ -307,6 +312,8 @@ def _run_conversation(
             )
         latency = t[0]
         # ── end of the timed region ─────────────────────────────────────────
+        pop_meta = getattr(memory, "pop_recall_meta", None)
+        tc_meta = pop_meta() if pop_meta is not None else None
         card_ids = _card_ids(recalled)
         context = _build_context(recalled)
         retrieved_ids = _map_recall_to_turn_ids(recalled, conv.turns, by_render)
@@ -363,6 +370,7 @@ def _run_conversation(
             answer_text=answer_text,
             question=item.question if not recall_only else None,
             primary_gold=item.primary_gold if not recall_only else None,
+            turn_context=tc_meta,
         ))
         if on_question is not None:
             on_question()
@@ -570,7 +578,9 @@ def run_benchmark(
         # Read from the engine config at run time, so env overrides
         # (MEMORY_RRF_W_*, MEMORY_CANDIDATE_LIMIT, MEMORY_LEXICAL_OR) are recorded
         # as actually used. Not meaningful for backend=stub.
-        "recall_params": live_recall_params(),
+        "recall_params": live_recall_params(
+            getattr(memory, "recall_mode", "default"),
+            describe() if (describe := getattr(memory, "recall_description", None)) else None),
         "memory_scope_policy": getattr(memory, "scope_policy", "backend-defined"),
         # Which questions were scored: the filter applied (if any) and n.
         "question_filter": question_filter,
@@ -720,6 +730,40 @@ def _summarize(results: Sequence[QAResult], storage_bytes: int) -> dict:
         "est_cost_usd": round(metrics.token_cost_usd(in_tok, out_tok), 6),
         "storage_bytes": storage_bytes,
         "per_category": per_cat,
+        **({"turn_context": _summarize_turn_context(tc)}
+           if (tc := [r.turn_context for r in results if r.turn_context is not None]) else {}),
+    }
+
+
+def _summarize_turn_context(metas: Sequence[dict]) -> dict:
+    """Turn-context recall over the run: how often each path was taken, the
+    pool and delivered sizes, and the gate's cost per question ($ and tokens,
+    from the gate's own billed usage) and latency."""
+    paths: dict[str, int] = defaultdict(int)
+    failures: dict[str, int] = defaultdict(int)
+    for m in metas:
+        paths[m["path"]] += 1
+        if m.get("failure"):
+            failures[m["failure"]] += 1
+    gate_lat = [m["gate_latency_s"] for m in metas if m.get("gate_latency_s") is not None]
+    usd = sum(m["gate_usd"] for m in metas)
+    n = len(metas)
+    return {
+        "n": n,
+        "paths": dict(sorted(paths.items())),
+        "failures": dict(sorted(failures.items())),
+        "pipeline_versions": sorted({m["pipeline_version"] for m in metas}),
+        "mean_pool_size": round(_mean([m["pool_size"] for m in metas]), 2),
+        "mean_injected": round(_mean([m["n_injected"] for m in metas]), 2),
+        "mean_kept": round(_mean([m["n_kept"] for m in metas]), 2),
+        "mean_maybe": round(_mean([m["n_maybe"] for m in metas]), 2),
+        "gate_usd_total": round(usd, 6),
+        "gate_usd_per_question": round(usd / n, 6) if n else None,
+        "gate_input_tokens_total": sum(m["gate_input_tokens"] for m in metas),
+        "gate_output_tokens_total": sum(m["gate_output_tokens"] for m in metas),
+        "gate_calls_total": sum(m["gate_calls"] for m in metas),
+        "gate_unmetered_calls_total": sum(m["gate_unmetered_calls"] for m in metas),
+        "latency_gate": metrics.percentiles(gate_lat) if gate_lat else {},
     }
 
 
@@ -763,6 +807,13 @@ def print_summary(results: dict) -> None:
           f"over {s.get('memory_tokens_n_counted')} questions; envelope="
           f"{tc.get('envelope_tokens')}; mean prompt input="
           f"{s.get('mean_prompt_input_tokens')}")
+    tcs = s.get("turn_context")
+    if tcs:
+        print(f"  turn-context: paths={tcs['paths']}  pool={tcs['mean_pool_size']}  "
+              f"injected={tcs['mean_injected']}  gate ${tcs['gate_usd_per_question']}/question "
+              f"(total ${tcs['gate_usd_total']})  gate p50/p95="
+              f"{tcs['latency_gate'].get('p50')}/{tcs['latency_gate'].get('p95')}  "
+              f"version={','.join(tcs['pipeline_versions'])}")
     m = s.get("machine") or {}
     print(f"  machine:    {m.get('cpu_name') or m.get('processor')} | "
           f"{m.get('ram_gb')}GB | {(m.get('gpu') or {}).get('name')} | "

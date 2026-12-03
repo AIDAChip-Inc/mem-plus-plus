@@ -1,0 +1,345 @@
+{
+  "benchmark": "LoCoMo (1,540 q, cat 5 excluded), answer gpt-4.1-mini, judge gpt-4o-mini (mem0 prompt), k=50",
+  "method": "3 answer runs per arm on the same handed-over records (run 1 = original harness run; runs 2-3 = re-answer + re-judge only, no retrieval, no gate). Paired deltas on each question's 3-run mean; 95% CI = 10k bootstrap over questions, seed 0.",
+  "n_questions": 1540,
+  "arms": {
+    "A": {
+      "label": "default recall",
+      "files": [
+        "locomo_baseline.json",
+        "locomo_baseline_rep2.json",
+        "locomo_baseline_rep3.json"
+      ],
+      "accuracy_runs": [
+        87.01,
+        86.49,
+        86.56
+      ],
+      "accuracy_mean3": 86.69,
+      "accuracy_sd_run_to_run": 0.28,
+      "questions_with_a_verdict_flip_across_runs": 44,
+      "per_category_mean3": {
+        "multi_hop": 83.45,
+        "open_domain": 66.32,
+        "single_hop": 92.94,
+        "temporal": 79.23
+      },
+      "avg_records": 50,
+      "avg_context_tokens": 2976.0,
+      "search_latency_p50_p95_s": [
+        0.44,
+        0.57
+      ],
+      "gate_usd_per_q": 0.0,
+      "gate_latency_p50_p95_s": null
+    },
+    "B": {
+      "label": "turn_context, gate claude-opus-5-5 medium",
+      "files": [
+        "locomo_tc_opus.json",
+        "locomo_tc_opus_rep2.json",
+        "locomo_tc_opus_rep3.json"
+      ],
+      "accuracy_runs": [
+        88.57,
+        88.51,
+        88.57
+      ],
+      "accuracy_mean3": 88.55,
+      "accuracy_sd_run_to_run": 0.04,
+      "questions_with_a_verdict_flip_across_runs": 25,
+      "per_category_mean3": {
+        "multi_hop": 85.93,
+        "open_domain": 68.75,
+        "single_hop": 93.66,
+        "temporal": 83.39
+      },
+      "avg_records": 8.03,
+      "avg_context_tokens": 527.4,
+      "search_latency_p50_p95_s": [
+        4.14,
+        8.37
+      ],
+      "gate_models": [
+        "claude-opus-5-5"
+      ],
+      "gate_paths": {
+        "gate": 1539,
+        "failed": 1
+      },
+      "gate_failures": {
+        "timeout": 1
+      },
+      "gate_usd_total": 53.7301,
+      "gate_usd_per_q": 0.03489,
+      "gate_unmetered_calls": 1,
+      "gate_latency_p50_p95_s": [
+        3.69,
+        7.93
+      ],
+      "mean_pool": 58.22
+    },
+    "C": {
+      "label": "turn_context, gate gpt-4.1-mini",
+      "files": [
+        "locomo_tc_gpt41mini.json",
+        "locomo_tc_gpt41mini_rep2.json",
+        "locomo_tc_gpt41mini_rep3.json"
+      ],
+      "accuracy_runs": [
+        84.87,
+        84.87,
+        85.26
+      ],
+      "accuracy_mean3": 85.0,
+      "accuracy_sd_run_to_run": 0.22,
+      "questions_with_a_verdict_flip_across_runs": 41,
+      "per_category_mean3": {
+        "multi_hop": 79.55,
+        "open_domain": 63.19,
+        "single_hop": 91.08,
+        "temporal": 80.37
+      },
+      "avg_records": 3.76,
+      "avg_context_tokens": 252.6,
+      "search_latency_p50_p95_s": [
+        2.75,
+        6.02
+      ],
+      "gate_models": [
+        "gpt-4.1-mini"
+      ],
+      "gate_paths": {
+        "gate": 1540
+      },
+      "gate_failures": {},
+      "gate_usd_total": 3.1245,
+      "gate_usd_per_q": 0.00203,
+      "gate_unmetered_calls": 0,
+      "gate_latency_p50_p95_s": [
+        2.11,
+        5.33
+      ],
+      "mean_pool": 58.22
+    }
+  },
+  "pairs": [
+    {
+      "pair": "B - A",
+      "n": 1540,
+      "delta_pts_mean3": 1.86,
+      "ci95_pts_mean3": [
+        0.52,
+        3.25
+      ],
+      "delta_pts_run1_only": 1.56,
+      "ci95_pts_run1_only": [
+        0.13,
+        3.05
+      ],
+      "per_run_deltas_pts": [
+        1.56,
+        2.01,
+        2.01
+      ],
+      "wins_losses_by_3run_mean": {
+        "wins": 99,
+        "losses": 61,
+        "ties": 1380
+      },
+      "wins_losses_by_majority_vote": {
+        "wins": 82,
+        "losses": 51
+      },
+      "wins_losses_stable_3of3_vs_0of3": {
+        "wins": 58,
+        "losses": 38
+      },
+      "per_category": [
+        {
+          "category": "multi_hop",
+          "n": 282,
+          "delta_pts_mean3": 2.48,
+          "ci95_pts_mean3": [
+            -0.95,
+            5.91
+          ]
+        },
+        {
+          "category": "open_domain",
+          "n": 96,
+          "delta_pts_mean3": 2.43,
+          "ci95_pts_mean3": [
+            -5.56,
+            10.42
+          ]
+        },
+        {
+          "category": "single_hop",
+          "n": 841,
+          "delta_pts_mean3": 0.71,
+          "ci95_pts_mean3": [
+            -0.63,
+            2.02
+          ]
+        },
+        {
+          "category": "temporal",
+          "n": 321,
+          "delta_pts_mean3": 4.15,
+          "ci95_pts_mean3": [
+            0.42,
+            8.1
+          ]
+        }
+      ]
+    },
+    {
+      "pair": "C - A",
+      "n": 1540,
+      "delta_pts_mean3": -1.69,
+      "ci95_pts_mean3": [
+        -3.2,
+        -0.17
+      ],
+      "delta_pts_run1_only": -2.14,
+      "ci95_pts_run1_only": [
+        -3.77,
+        -0.52
+      ],
+      "per_run_deltas_pts": [
+        -2.14,
+        -1.62,
+        -1.3
+      ],
+      "wins_losses_by_3run_mean": {
+        "wins": 86,
+        "losses": 114,
+        "ties": 1340
+      },
+      "wins_losses_by_majority_vote": {
+        "wins": 67,
+        "losses": 92
+      },
+      "wins_losses_stable_3of3_vs_0of3": {
+        "wins": 46,
+        "losses": 72
+      },
+      "per_category": [
+        {
+          "category": "multi_hop",
+          "n": 282,
+          "delta_pts_mean3": -3.9,
+          "ci95_pts_mean3": [
+            -7.33,
+            -0.59
+          ]
+        },
+        {
+          "category": "open_domain",
+          "n": 96,
+          "delta_pts_mean3": -3.12,
+          "ci95_pts_mean3": [
+            -11.81,
+            5.21
+          ]
+        },
+        {
+          "category": "single_hop",
+          "n": 841,
+          "delta_pts_mean3": -1.86,
+          "ci95_pts_mean3": [
+            -3.53,
+            -0.2
+          ]
+        },
+        {
+          "category": "temporal",
+          "n": 321,
+          "delta_pts_mean3": 1.14,
+          "ci95_pts_mean3": [
+            -3.01,
+            5.4
+          ]
+        }
+      ]
+    },
+    {
+      "pair": "B - C",
+      "n": 1540,
+      "delta_pts_mean3": 3.55,
+      "ci95_pts_mean3": [
+        2.14,
+        5.0
+      ],
+      "delta_pts_run1_only": 3.7,
+      "ci95_pts_run1_only": [
+        2.21,
+        5.26
+      ],
+      "per_run_deltas_pts": [
+        3.7,
+        3.64,
+        3.31
+      ],
+      "wins_losses_by_3run_mean": {
+        "wins": 115,
+        "losses": 55,
+        "ties": 1370
+      },
+      "wins_losses_by_majority_vote": {
+        "wins": 96,
+        "losses": 40
+      },
+      "wins_losses_stable_3of3_vs_0of3": {
+        "wins": 79,
+        "losses": 32
+      },
+      "per_category": [
+        {
+          "category": "multi_hop",
+          "n": 282,
+          "delta_pts_mean3": 6.38,
+          "ci95_pts_mean3": [
+            2.72,
+            10.17
+          ]
+        },
+        {
+          "category": "open_domain",
+          "n": 96,
+          "delta_pts_mean3": 5.56,
+          "ci95_pts_mean3": [
+            -1.39,
+            12.85
+          ]
+        },
+        {
+          "category": "single_hop",
+          "n": 841,
+          "delta_pts_mean3": 2.58,
+          "ci95_pts_mean3": [
+            1.03,
+            4.16
+          ]
+        },
+        {
+          "category": "temporal",
+          "n": 321,
+          "delta_pts_mean3": 3.01,
+          "ci95_pts_mean3": [
+            -0.62,
+            6.75
+          ]
+        }
+      ]
+    }
+  ],
+  "spend_usd": {
+    "armC_gate_usd_metered": 3.1245,
+    "armC_run1_answer_usd": 0.2546,
+    "armC_run1_judge_usd_est": 0.1228,
+    "answer_noise_reruns_usd_est (6 reruns + 12-q smoke, answers metered, judge estimated)": 5.9935,
+    "total_usd": 9.5
+  }
+}

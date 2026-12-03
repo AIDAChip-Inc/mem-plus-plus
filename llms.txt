@@ -21,6 +21,9 @@ The Textual Add/Search evaluation adapter is implemented. Its presence does not 
 
 - [Python recall and write interface](https://raw.githubusercontent.com/AIDAChip-Inc/mem-plus-plus/main/memory/recall.py): Verbatim writes, recall helpers, and project scope handling.
 - [Textual Add/Search service](https://raw.githubusercontent.com/AIDAChip-Inc/mem-plus-plus/main/memory/aml_api.py): Bearer authentication, atomic ingestion retries, scoped retrieval, and stable evidence IDs.
+- [Turn-context recall](https://raw.githubusercontent.com/AIDAChip-Inc/mem-plus-plus/main/memory/turn_context/__init__.py): Opt-in read path (MEMORY_TURN_CONTEXT=1, default off): recall, vector and keyword lanes fused into one pool, then one listwise LLM selector; falls back to the first pool rows if the selector fails.
+- [Turn-context evaluation, 2026-12-02](https://raw.githubusercontent.com/AIDAChip-Inc/mem-plus-plus/main/docs/evaluations/2026-12-02-turn-context/README.md): Self-run LoCoMo, LongMemEval_S and OrgMemBench comparison with paired CIs and costs. With the gpt-4.1-mini answerer an Opus 5.5 selector beat default recall on all three (OrgMemBench with gpt-4o-mini: not significant); Haiku 4.5 was level and gpt-4.1-mini regressed on LoCoMo.
+- [OrgMemBench runner](https://raw.githubusercontent.com/AIDAChip-Inc/mem-plus-plus/main/eval/run_orgmembench.py): Phased OrgMemBench run with the paper's answerer and judge models; a reconstruction of the paper protocol, not the paper's harness.
 - [Retrieval isolation audit](https://raw.githubusercontent.com/AIDAChip-Inc/mem-plus-plus/main/docs/evaluations/2026-10-15-locomo-project-scope.json): Local LoCoMo retrieval validation and its limitations.
 
 ## Optional
