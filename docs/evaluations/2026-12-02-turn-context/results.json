@@ -56,14 +56,18 @@
     "longmemeval_s": {
       "source": "lme_summary.json, lme_notes.json",
       "answerer": "gpt-4.1-mini", "judge": "gpt-4o-mini (longmemeval prompt)", "k": 50,
-      "accuracy_mean3_470": {"default": 74.68, "selector_opus_5_5_on_329": 80.85, "selector_haiku_4_5": 73.12},
-      "accuracy_mean3_500": {"default": 74.8, "selector_opus_5_5_on_329": 80.85, "selector_haiku_4_5": 73.93},
-      "default_on_opus_329_subset": 73.15,
-      "delta_opus_minus_default": {"n": 329, "pts": 7.7, "ci95": [4.05, 11.45]},
+      "coverage": "all three arms on the identical 500 questions (470 non-abstention + 30 abstention)",
+      "accuracy_mean3_470": {"default": 74.68, "selector_opus_5_5": 80.64, "selector_haiku_4_5": 73.12},
+      "accuracy_mean3_500": {"default": 74.8, "selector_opus_5_5": 80.2, "selector_haiku_4_5": 73.93},
+      "delta_opus_minus_default_470": {"n": 470, "pts": 5.96, "ci95": [2.98, 8.94]},
       "delta_haiku_minus_default_470": {"n": 470, "pts": -1.56, "ci95": [-5.6, 2.41]},
+      "delta_opus_minus_haiku_470": {"n": 470, "pts": 7.52, "ci95": [3.9, 11.21]},
+      "delta_opus_minus_default_500": {"n": 500, "pts": 5.4, "ci95": [2.53, 8.27]},
       "delta_haiku_minus_default_500": {"n": 500, "pts": -0.87, "ci95": [-4.6, 2.87]},
-      "selector_usd_per_question": {"opus_5_5": 0.15786, "haiku_4_5": 0.02752},
-      "coverage_note": "The Opus arm ran on a seed-0 random sample of 329 of the 470 non-abstention questions and no abstention questions (budget)."
+      "delta_opus_minus_haiku_500": {"n": 500, "pts": 6.27, "ci95": [2.73, 9.73]},
+      "records_handed_500": {"default": 50, "selector_opus_5_5": 6.77, "selector_haiku_4_5": 3.84},
+      "gold_evidence_recall_of_handed_470": {"default": 0.972, "selector_opus_5_5": 0.942, "selector_haiku_4_5": 0.778},
+      "selector_usd_per_question": {"opus_5_5": 0.15851, "haiku_4_5": 0.0275}
     }
   },
   "files": [

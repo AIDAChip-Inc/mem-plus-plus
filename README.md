@@ -412,7 +412,7 @@ export MEMORY_TURN_CONTEXT_GATE_MODEL=claude-opus-5-5   # the selector model
 (1,540 questions, *k* = 50): `claude-opus-5-5` +1.86 points over default recall at
 $0.035 per recall; `claude-haiku-4-5` −0.48 (not significant) at $0.006; `gpt-4.1-mini`
 −1.69 (a significant regression) at $0.002. Cost grows with the length of the stored rows:
-the Opus selector cost $0.158 per recall on LongMemEval<sub>S</sub> and $0.361 on
+the Opus selector cost $0.159 per recall on LongMemEval<sub>S</sub> and $0.361 on
 OrgMemBench, and adds about 4–10 s median latency per recall.
 
 # Evaluation
@@ -544,13 +544,14 @@ records); OrgMemBench is a mean over 3 judge seeds.
 | Benchmark | n | Answerer | Default | Turn-context (Opus 5.5 selector) | Δ (95% CI) | Selector $/q |
 |---|---|---|---|---|---|---|
 | LoCoMo | 1,540 | `gpt-4.1-mini` | 86.69 | **88.55** | +1.86 (0.52 to 3.25) | 0.035 |
-| LongMemEval<sub>S</sub> | 329 of 470 | `gpt-4.1-mini` | 73.15 | **80.85** | +7.70 (4.05 to 11.45) | 0.158 |
+| LongMemEval<sub>S</sub> | 470 | `gpt-4.1-mini` | 74.68 | **80.64** | +5.96 (2.98 to 8.94) | 0.158 |
+| LongMemEval<sub>S</sub> (with abstention) | 500 | `gpt-4.1-mini` | 74.80 | **80.20** | +5.40 (2.53 to 8.27) | 0.159 |
 | OrgMemBench (medium) | 73 | `gpt-4.1-mini` | 53.66 | **60.74** | +7.07 (1.22 to 13.44) | 0.361 |
 | OrgMemBench (medium) | 73 | `gpt-4o-mini` | 48.42 | 50.33 | +1.91 (−4.60 to 8.47) | 0.361 |
 
 Weaker selectors do not help: on LoCoMo `claude-haiku-4-5` is −0.48 (−1.90 to 0.91) and
-`gpt-4.1-mini` is a regression, −1.69 (−3.20 to −0.17). The LongMemEval<sub>S</sub> Opus arm
-covers a random 329 of the 470 questions (budget); the OrgMemBench runner is a reconstruction
+`gpt-4.1-mini` is a regression, −1.69 (−3.20 to −0.17); on LongMemEval<sub>S</sub> (470)
+`claude-haiku-4-5` is −1.56 (−5.60 to 2.41). The OrgMemBench runner is a reconstruction
 of the paper protocol whose default scores differ from the paper's. See the
 [protocol, all arms, costs and limitations](docs/evaluations/2026-12-02-turn-context/README.md).
 

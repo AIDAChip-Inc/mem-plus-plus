@@ -10,13 +10,13 @@ reproduction of the paper's tables and not a leaderboard submission.
 - With a strong selector (`claude-opus-5-5`, effort medium) turn-context recall beats
   default recall on all three benchmarks with the `gpt-4.1-mini` answerer: LoCoMo +1.86
   points (n = 1,540, 95% CI 0.52 to 3.25), OrgMemBench +7.07 (n = 73, CI 1.22 to 13.44),
-  LongMemEval<sub>S</sub> +7.70 (n = 329, CI 4.05 to 11.45). With the `gpt-4o-mini`
-  answerer on OrgMemBench the gain, +1.91 (CI −4.60 to 8.47), is not significant. The
-  answerer reads 7 to 14 records on average instead of 50.
+  LongMemEval<sub>S</sub> +5.96 (n = 470, CI 2.98 to 8.94; +5.40 on all 500, CI 2.53 to
+  8.27). With the `gpt-4o-mini` answerer on OrgMemBench the gain, +1.91 (CI −4.60 to
+  8.47), is not significant. The answerer reads 7 to 14 records on average instead of 50.
 - The selector model matters. With `gpt-4.1-mini` as selector, LoCoMo **regresses** by
   1.69 points (CI −3.20 to −0.17). With `claude-haiku-4-5` it is level with default on
   LoCoMo (−0.48, CI −1.90 to 0.91) and LongMemEval<sub>S</sub> (−1.56, CI −5.60 to 2.41).
-- The Opus selector costs $0.035 per question on LoCoMo, $0.158 on LongMemEval<sub>S</sub>
+- The Opus selector costs $0.035 per question on LoCoMo, $0.159 on LongMemEval<sub>S</sub>
   and $0.361 on OrgMemBench, and adds about 3.7 to 9.7 s median latency per recall.
 
 Per-question raw results are not committed (`runs/` is gitignored); the summary JSONs
@@ -244,35 +244,38 @@ Source: [`lme_summary.json`](lme_summary.json), [`lme_notes.json`](lme_notes.jso
 *k* = 50, `gpt-4.1-mini` answerer, official `longmemeval` judge prompt, one scope per
 question, 3-run mean ± sd.
 
-**Coverage.** Default and Haiku ran all 500 questions. The Opus arm ran a seed-0 random
-sample of **329 of the 470** non-abstention questions and no abstention questions: at
-$0.158 per question the full set did not fit the budget. Opus deltas are paired on those
-329 questions, where default scores 73.15 and Haiku 73.86. Before the runs, 4 scopes left
-partly ingested by an interrupted earlier run were deleted and, with 126 empty scopes,
-re-ingested; all 500 scopes were then checked to hold their expected turn count. The two
-selector arms each ran in two parts with identical settings and were merged.
+**Coverage.** All three arms ran the identical 500 questions (470 non-abstention + 30
+abstention); deltas are paired on the same questions. Before the runs, 4 scopes left partly
+ingested by an interrupted earlier run were deleted and, with 126 empty scopes,
+re-ingested; all 500 scopes were then checked to hold their expected turn count. The Opus
+arm ran in three parts and the Haiku arm in two, with identical code and settings, and the
+parts were merged.
 
 | Arm | n | Accuracy | Records | Context tokens | Gold-evidence recall | Selector $/q | Recall p50 / p95 (s) |
 |---|---|---|---|---|---|---|---|
 | Default (470) | 470 | 74.68 ± 0.21 | 50 | 10,342 | 0.972 | – | 0.51 / 3.27 |
-| Opus 5.5 (medium) | 329 | **80.85 ± 0.80** | 6.87 | 1,328 | 0.941 | 0.158 | 4.68 / 9.52 |
-| Haiku 4.5 (no effort) | 470 | 73.12 ± 0.25 | 3.98 | 763 | 0.778 | 0.028 | 2.64 / 5.23 |
+| Opus 5.5 (medium) (470) | 470 | **80.64 ± 0.77** | 6.82 | 1,344 | 0.942 | 0.158 | 4.56 / 9.20 |
+| Haiku 4.5 (no effort) (470) | 470 | 73.12 ± 0.25 | 3.98 | 763 | 0.778 | 0.028 | 2.64 / 5.23 |
 | Default (500) | 500 | 74.80 ± 0.20 | 50 | 10,355 | 0.961 | – | 0.51 / 3.06 |
-| Haiku 4.5 (500) | 500 | 73.93 ± 0.42 | 3.84 | 738 | 0.735 | 0.028 | – |
+| Opus 5.5 (medium) (500) | 500 | **80.20 ± 0.69** | 6.77 | 1,326 | 0.901 | 0.159 | 4.58 / 9.22 |
+| Haiku 4.5 (no effort) (500) | 500 | 73.93 ± 0.42 | 3.84 | 738 | 0.735 | 0.028 | 2.60 / 5.20 |
 
 | Pair | n | Δ points | 95% CI | Questions better / worse |
 |---|---|---|---|---|
-| Opus − default | 329 | +7.70 | 4.05 to 11.45 | 44 / 16 |
+| Opus − default (470) | 470 | +5.96 | 2.98 to 8.94 | 54 / 21 |
 | Haiku − default (470) | 470 | −1.56 | −5.60 to 2.41 | 51 / 60 |
+| Opus − Haiku (470) | 470 | +7.52 | 3.90 to 11.21 | 70 / 31 |
+| Opus − default (500) | 500 | +5.40 | 2.53 to 8.27 | 55 / 23 |
 | Haiku − default (500) | 500 | −0.87 | −4.60 to 2.87 | 55 / 60 |
-| Opus − Haiku | 329 | +6.99 | 2.43 to 11.45 | 50 / 23 |
+| Opus − Haiku (500) | 500 | +6.27 | 2.73 to 9.73 | 70 / 37 |
 
-By question type, Opus − default: multi-session +16.3 (n = 88), temporal +10.6 (n = 91),
-knowledge update +2.0, preference +1.7, assistant 0, user 0. Haiku − default on 470:
-multi-session +6.1, but preference −11.1 (n = 30), single-session user −8.9 (n = 64),
-knowledge update −5.6 (n = 72). The Haiku selector handed over **zero records on 44 of 500
-questions**; Opus never did. The default arm's 74.68 matches the paper's Mem++ 74.7 for
-this answerer.
+By question type on 470, Opus − default: multi-session +14.05 (n = 121), temporal +7.09
+(n = 127), preference +4.44 (n = 30), knowledge update +0.93 (n = 72), assistant 0
+(n = 56), user 0 (n = 64). Haiku − default: multi-session +6.06, but preference −11.11,
+single-session user −8.85, knowledge update −5.56. The Haiku selector handed over **zero
+records on 44 of 500 questions**; Opus never did. The default arm's 74.68 matches the
+paper's Mem++ 74.7 for this answerer. On the 30 abstention questions alone (3-run means)
+Opus scores 73.3, default 76.7 and Haiku 86.7 (n = 30, too few to separate).
 
 ## Cost and latency
 
@@ -284,7 +287,7 @@ this answerer.
 | LoCoMo recall-lane ablation | Opus 5.5 | 1,309 | 41.37 | 0.0316 | 3.52 / 7.49 |
 | LoCoMo *k* sweep (25 / 100 / 200) | Opus 5.5 | 3 × 308 | 8.82 / 15.90 / 26.32 | 0.029 / 0.052 / 0.085 | – |
 | OrgMemBench | Opus 5.5 | 73 | 26.32 | 0.361 | 9.71 / 24.10 |
-| LongMemEval<sub>S</sub> | Opus 5.5 | 329 | 51.94 | 0.158 | 3.81 / 8.57 |
+| LongMemEval<sub>S</sub> | Opus 5.5 | 500 | 79.25 | 0.159 | 3.81 / 8.51 |
 | LongMemEval<sub>S</sub> | Haiku 4.5 | 500 | 13.75 | 0.028 | 1.92 / 4.28 |
 
 Selector cost scales with the pool's text: OrgMemBench rows are whole documents (83,500
@@ -307,8 +310,7 @@ spend per arm was under $3.
 - **Single-run arms.** The same-size baselines, the lane ablation, the *k* sweep, the
   ladder and OrgMemBench's retrieval are single runs. Repeat runs elsewhere re-answer the
   same records, so no CI here includes selector run-to-run variance.
-- **Partial coverage.** The LongMemEval<sub>S</sub> Opus arm covers 329 of 470 questions and
-  no abstention questions; the lane ablation covers 1,309 of 1,540.
+- **Partial coverage.** The LoCoMo lane ablation covers 1,309 of 1,540 questions.
 - **OrgMemBench harness is a reconstruction.** `eval/run_orgmembench.py` reuses the
   benchmark's code but is not the paper's harness; its default scores differ from the paper's
   by −3.9 and +4.2 points. n = 73, with 6 and 7 questions in two categories.
