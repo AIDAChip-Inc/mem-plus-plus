@@ -10,8 +10,7 @@ reproduction of the paper's tables and not a leaderboard submission.
 - With a strong selector (`claude-opus-5-5`, effort medium) turn-context recall beats
   default recall on all three benchmarks with the `gpt-4.1-mini` answerer: LoCoMo +1.86
   points (n = 1,540, 95% CI 0.52 to 3.25), OrgMemBench +7.07 (n = 73, CI 1.22 to 13.44),
-  LongMemEval<sub>S</sub> +5.96 (n = 470, CI 2.98 to 8.94; +5.40 on all 500, CI 2.53 to
-  8.27). With the `gpt-4o-mini` answerer on OrgMemBench the gain, +1.91 (CI −4.60 to
+  LongMemEval<sub>S</sub> +5.40 (all 500 questions, CI 2.53 to 8.27). With the `gpt-4o-mini` answerer on OrgMemBench the gain, +1.91 (CI −4.60 to
   8.47), is not significant. The answerer reads 7 to 14 records on average instead of 50.
 - The selector model matters. With `gpt-4.1-mini` as selector, LoCoMo **regresses** by
   1.69 points (CI −3.20 to −0.17). With `claude-haiku-4-5` it is level with default on
@@ -93,7 +92,7 @@ uv run --extra openai --extra llm python -m eval.run_locomo --k 50 \
     --workers 3 --reuse-ingest --recall turn_context --out runs/locomo_tc_opus.json
 # 308-question subset: add --fraction 0.2; recall-lane-only ablation: MEMORY_TURN_CONTEXT_LANES=recall
 
-# LongMemEval_S (470 by default; --no-exclude-abstention for all 500)
+# LongMemEval_S, all 500 questions (--no-exclude-abstention)
 MEMORY_EMBEDDING_BACKEND=openai MEMORY_RRF_W_VECTOR=4 MEMORY_CANDIDATE_LIMIT=50 MEMORY_LEXICAL_OR=0 \
 uv run --extra openai --extra llm python -m eval.run_longmemeval --k 50 \
     --answer-model gpt-4.1-mini --judge-model gpt-4o-mini --workers 4 \
@@ -244,8 +243,8 @@ Source: [`lme_summary.json`](lme_summary.json), [`lme_notes.json`](lme_notes.jso
 *k* = 50, `gpt-4.1-mini` answerer, official `longmemeval` judge prompt, one scope per
 question, 3-run mean ± sd.
 
-**Coverage.** All three arms ran the identical 500 questions (470 non-abstention + 30
-abstention); deltas are paired on the same questions. Before the runs, 4 scopes left partly
+**Coverage.** All three arms ran the identical 500 questions, abstention questions
+included; deltas are paired on the same questions. Before the runs, 4 scopes left partly
 ingested by an interrupted earlier run were deleted and, with 126 empty scopes,
 re-ingested; all 500 scopes were then checked to hold their expected turn count. The Opus
 arm ran in three parts and the Haiku arm in two, with identical code and settings, and the
@@ -253,28 +252,21 @@ parts were merged.
 
 | Arm | n | Accuracy | Records | Context tokens | Gold-evidence recall | Selector $/q | Recall p50 / p95 (s) |
 |---|---|---|---|---|---|---|---|
-| Default (470) | 470 | 74.68 ± 0.21 | 50 | 10,342 | 0.972 | – | 0.51 / 3.27 |
-| Opus 5.5 (medium) (470) | 470 | **80.64 ± 0.77** | 6.82 | 1,344 | 0.942 | 0.158 | 4.56 / 9.20 |
-| Haiku 4.5 (no effort) (470) | 470 | 73.12 ± 0.25 | 3.98 | 763 | 0.778 | 0.028 | 2.64 / 5.23 |
-| Default (500) | 500 | 74.80 ± 0.20 | 50 | 10,355 | 0.961 | – | 0.51 / 3.06 |
-| Opus 5.5 (medium) (500) | 500 | **80.20 ± 0.69** | 6.77 | 1,326 | 0.901 | 0.159 | 4.58 / 9.22 |
-| Haiku 4.5 (no effort) (500) | 500 | 73.93 ± 0.42 | 3.84 | 738 | 0.735 | 0.028 | 2.60 / 5.20 |
+| Default | 500 | 74.80 ± 0.20 | 50 | 10,355 | 0.961 | – | 0.51 / 3.06 |
+| Opus 5.5 (medium) | 500 | **80.20 ± 0.69** | 6.77 | 1,326 | 0.901 | 0.159 | 4.58 / 9.22 |
+| Haiku 4.5 (no effort) | 500 | 73.93 ± 0.42 | 3.84 | 738 | 0.735 | 0.028 | 2.60 / 5.20 |
 
 | Pair | n | Δ points | 95% CI | Questions better / worse |
 |---|---|---|---|---|
-| Opus − default (470) | 470 | +5.96 | 2.98 to 8.94 | 54 / 21 |
-| Haiku − default (470) | 470 | −1.56 | −5.60 to 2.41 | 51 / 60 |
-| Opus − Haiku (470) | 470 | +7.52 | 3.90 to 11.21 | 70 / 31 |
-| Opus − default (500) | 500 | +5.40 | 2.53 to 8.27 | 55 / 23 |
-| Haiku − default (500) | 500 | −0.87 | −4.60 to 2.87 | 55 / 60 |
-| Opus − Haiku (500) | 500 | +6.27 | 2.73 to 9.73 | 70 / 37 |
+| Opus − default | 500 | +5.40 | 2.53 to 8.27 | 55 / 23 |
+| Haiku − default | 500 | −0.87 | −4.60 to 2.87 | 55 / 60 |
+| Opus − Haiku | 500 | +6.27 | 2.73 to 9.73 | 70 / 37 |
 
-By question type on 470, Opus − default: multi-session +14.05 (n = 121), temporal +7.09
-(n = 127), preference +4.44 (n = 30), knowledge update +0.93 (n = 72), assistant 0
-(n = 56), user 0 (n = 64). Haiku − default: multi-session +6.06, but preference −11.11,
-single-session user −8.85, knowledge update −5.56. The Haiku selector handed over **zero
-records on 44 of 500 questions**; Opus never did. The default arm's 74.68 matches the
-paper's Mem++ 74.7 for this answerer. On the 30 abstention questions alone (3-run means)
+By question type, Opus − default: multi-session +12.28 (n = 133), temporal +6.77
+(n = 133), preference +4.44 (n = 30), knowledge update +0.43 (n = 78), assistant 0
+(n = 56), user 0 (n = 70). Haiku − default: multi-session +5.76, but preference −11.11,
+single-session user −8.10, knowledge update −3.85. The Haiku selector handed over **zero
+records on 44 of 500 questions**; Opus never did. On the 30 abstention questions alone (3-run means)
 Opus scores 73.3, default 76.7 and Haiku 86.7 (n = 30, too few to separate).
 
 ## Cost and latency

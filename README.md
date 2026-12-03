@@ -544,14 +544,13 @@ records); OrgMemBench is a mean over 3 judge seeds.
 | Benchmark | n | Answerer | Default | Turn-context (Opus 5.5 selector) | Δ (95% CI) | Selector $/q |
 |---|---|---|---|---|---|---|
 | LoCoMo | 1,540 | `gpt-4.1-mini` | 86.69 | **88.55** | +1.86 (0.52 to 3.25) | 0.035 |
-| LongMemEval<sub>S</sub> | 470 | `gpt-4.1-mini` | 74.68 | **80.64** | +5.96 (2.98 to 8.94) | 0.158 |
-| LongMemEval<sub>S</sub> (with abstention) | 500 | `gpt-4.1-mini` | 74.80 | **80.20** | +5.40 (2.53 to 8.27) | 0.159 |
+| LongMemEval<sub>S</sub> | 500 | `gpt-4.1-mini` | 74.80 | **80.20** | +5.40 (2.53 to 8.27) | 0.159 |
 | OrgMemBench (medium) | 73 | `gpt-4.1-mini` | 53.66 | **60.74** | +7.07 (1.22 to 13.44) | 0.361 |
 | OrgMemBench (medium) | 73 | `gpt-4o-mini` | 48.42 | 50.33 | +1.91 (−4.60 to 8.47) | 0.361 |
 
 Weaker selectors do not help: on LoCoMo `claude-haiku-4-5` is −0.48 (−1.90 to 0.91) and
-`gpt-4.1-mini` is a regression, −1.69 (−3.20 to −0.17); on LongMemEval<sub>S</sub> (470)
-`claude-haiku-4-5` is −1.56 (−5.60 to 2.41). The OrgMemBench runner is a reconstruction
+`gpt-4.1-mini` is a regression, −1.69 (−3.20 to −0.17); on LongMemEval<sub>S</sub> (all 500
+questions) `claude-haiku-4-5` is −0.87 (−4.60 to 2.87). The OrgMemBench runner is a reconstruction
 of the paper protocol whose default scores differ from the paper's. See the
 [protocol, all arms, costs and limitations](docs/evaluations/2026-12-02-turn-context/README.md).
 
